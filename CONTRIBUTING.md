@@ -1,6 +1,6 @@
 # 협업 규칙
 
-Git이 처음이라면 [docs/GitHub_입문_가이드.md](docs/GitHub_입문_가이드.md)를 먼저 읽어 주세요.
+Git이 처음이라면 [GitHub_입문_가이드.md](GitHub_입문_가이드.md)를 먼저 읽어 주세요.
 
 ## 매일 하는 작업 순서
 

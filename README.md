@@ -61,7 +61,7 @@ python-game-team-project/
 ├─ common/        🤝 공용 (바꾸려면 두 팀 모두 승인)
 │  ├─ protocol.py     메시지 종류·형식
 │  └─ settings.py     포트, 화면 크기, FPS 등
-├─ docs/          문서 (GitHub 입문 가이드)
+├─ GitHub_입문_가이드.md   Git 사용법 (처음이라면 먼저 읽기)
 └─ .vscode/       팀 공통 VS Code 설정
 ```
 
@@ -80,7 +80,7 @@ python-game-team-project/
 
 ## 협업 규칙
 
-자세한 내용은 [CONTRIBUTING.md](CONTRIBUTING.md), Git 사용법은 [docs/GitHub_입문_가이드.md](docs/GitHub_입문_가이드.md)를 보세요.
+자세한 내용은 [CONTRIBUTING.md](CONTRIBUTING.md), Git 사용법은 [GitHub_입문_가이드.md](GitHub_입문_가이드.md)를 보세요.
 
 1. `main`에 직접 push 금지 → 브랜치 → Pull Request → 리뷰 1명 승인 → merge
 2. 브랜치 이름: `feature/server-…`, `feature/client-…`, `fix/…`, `docs/…`

@@ -11,7 +11,7 @@ GitHub를 처음 쓰는 5인 팀이 바로 협업을 시작할 수 있도록 저
   - 서버: 접속 받기, join → welcome 응답, 연결 끊기면 플레이어 삭제, Windows에서도 Ctrl + C로 종료되게 처리
   - 클라이언트: 서버 접속, join 보내고 player_id 받기
   - 나머지(입력 처리, 판정, 화면 그리기)는 `TODO(서버팀)`, `TODO(클라이언트팀)` 주석으로 자리만 만들어 둠
-- 협업 문서: README(실행법·구조·규약 요약), CONTRIBUTING(브랜치·커밋·PR 규칙), PR 템플릿, docs/GitHub 입문 가이드
+- 협업 문서: README(실행법·구조·규약 요약), CONTRIBUTING(브랜치·커밋·PR 규칙), PR 템플릿, GitHub 입문 가이드(맨 위 폴더)
 - 팀 공통 설정: `.vscode/`(Black 저장 시 자동 정렬, 추천 확장), `.gitattributes`(줄바꿈 LF 통일, 이미지·사운드 바이너리 처리)
 
 ## 바뀐 파일
@@ -24,7 +24,7 @@ GitHub를 처음 쓰는 5인 팀이 바로 협업을 시작할 수 있도록 저
 - `server/__init__.py`, `server/main.py`, `server/network.py`, `server/game_state.py`, `server/logic.py`
 - `client/__init__.py`, `client/main.py`, `client/network.py`, `client/renderer.py`, `client/ui.py`
 - `client/assets/images/.gitkeep`, `client/assets/sounds/.gitkeep`
-- `docs/GitHub_입문_가이드.md`
+- `GitHub_입문_가이드.md` (README 옆 맨 위 폴더)
 - `changes/20261106-initial-setup.md` (이 파일)
 
 ## 확인 결과
