@@ -1,0 +1,10 @@
+# 줄바꿈을 LF로 통일 (Windows·Mac 섞여 있어도 "파일 전체가 바뀜" 문제 방지)
+* text=auto eol=lf
+
+# 이미지·사운드는 바이너리로 취급 (합치기 불가 → 동시에 수정하지 않기)
+*.png binary
+*.jpg binary
+*.gif binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
