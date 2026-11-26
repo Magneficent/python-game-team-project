@@ -10,3 +10,8 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# PyInstaller 빌드 중간 파일
+build/
+dist/
+*.spec
