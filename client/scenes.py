@@ -92,6 +92,7 @@ class GameScene(Scene):
         super().__init__(app)
         self.state = None  # 가장 최근 state 메시지
         self.my_status = None  # 가장 최근 my_status 메시지
+        self.effects = renderer.Effects()  # event 메시지 연출 (피해 숫자, 폭발 등)
 
     def handle_event(self, event):
         # TODO: Q·E 스킬, 건축, 상호작용 키
@@ -102,7 +103,9 @@ class GameScene(Scene):
         if t == P.STATE:
             self.state = msg
         elif t == P.EVENT:
-            pass  # TODO: 총알 생성, 피격, 사망, 골드 획득 이펙트
+            # 몬스터 관련(피해 숫자, 폭발, 저격 궤적, 사망 모션, 알림)은 Effects가 처리
+            # TODO: 골드 획득 등 다른 이펙트
+            self.effects.add_event(msg)
         elif t == P.MY_STATUS:
             self.my_status = msg
         elif t == P.SHOP:
@@ -113,11 +116,12 @@ class GameScene(Scene):
     def update(self, dt):
         # TODO: WASD·마우스 상태를 읽어 바뀌었을 때 input 메시지 보내기
         #       self.app.net.send({"type": P.INPUT, ...})
-        pass
+        self.effects.update(dt)
 
     def draw(self, surface):
         if self.state:
             renderer.draw_world(surface, self.state, self.app.my_id)
+            self.effects.draw(surface)
             renderer.draw_hud(surface, self.state, self.my_status)
 
 

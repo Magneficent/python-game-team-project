@@ -7,7 +7,9 @@
 """
 
 from common import protocol as P
-from server.monsters import Monster
+from server.battlefield import PLAYER_RADIUS, Battlefield
+from server.dummy_data import DUMMY_PLAYER
+from server.geom import Vec
 
 # 게임 단계
 PHASE_LOBBY = "lobby"  # 캐릭터 선택·준비
@@ -36,6 +38,14 @@ class Player:
         self.x = 0.0  # 월드 좌표
         self.y = 0.0
         self.hp = 100  # TODO: 캐릭터별 값으로
+        # [몬스터 파트 요청] 아래 칸은 몬스터·battlefield가 쓰므로 지우지 말 것
+        #   (약속: server/dummy_data.py의 PlayerForMonsters, 값은 캐릭터별로 바꿔도 됨)
+        self.max_hp = DUMMY_PLAYER["max_hp"]  # 최대 체력 (둥지 분열체가 HP 비율로 대상을 고를 때 사용)
+        self.defense = DUMMY_PLAYER["def"]  # 방어력 (몬스터 피해 계산용, TODO: 캐릭터별 값으로)
+        self.radius = PLAYER_RADIUS  # 몸 반지름(타일, 몬스터 충돌 판정용)
+        self.kb_vel = Vec()  # 넉백 속도 (돌파형 / 철갑 파쇄자 돌진에 맞으면 battlefield가 설정)
+        self.kb_t = 0.0  # 넉백 남은 시간. 0보다 크면 일반 이동을 막을 것
+        self.puddle_cd = 0.0  # 장판 피해 중첩 방지 타이머
         self.gold = 0
         # TODO: 입력 상태, 스킬 쿨다운, 강화, 아이템, 증강 ...
 
@@ -53,7 +63,7 @@ class Game:
     def __init__(self):
         self.phase = PHASE_LOBBY
         self.players = {}  # pid -> Player
-        self.monsters = []  # Monster 목록
+        self.field = Battlefield(self.players)  # 거점·구조물·몬스터·투사체 (server/battlefield.py)
         self.tick = 0
         self.outbox = []  # (대상 pid 또는 None, 메시지) 목록
 
@@ -149,16 +159,24 @@ class Game:
         if self.phase not in (PHASE_PREPARE, PHASE_BATTLE):
             return
 
-        # TODO: 플레이어 이동, 총알·충돌·데미지, 몬스터 이동, 스폰, 타이머, 클리어 판정
-        for m in self.monsters:
-            m.update(dt, self)
+        # TODO: 플레이어 이동(kb_t > 0이면 넉백 중이라 이동 막기), 플레이어 사격
+        #       (self.field.add_player_bullet), 스폰(self.field.spawn), 타이머, 클리어 판정
+        # 몬스터 이동·공격, 투사체, 장판, 폭발, 피해
+        self.field.update(dt)
+        for ev in self.field.take_events():
+            self.broadcast(ev)
 
         self.broadcast(self.state_msg())
+
+        if self.field.game_over_reason:
+            self.phase = PHASE_GAME_OVER
+            self.broadcast({"type": P.GAME_OVER, "reason": self.field.game_over_reason})
 
     def state_msg(self):
         return {
             "type": P.STATE,
             "tick": self.tick,
             "players": [p.state_row() for p in self.players.values()],
-            "monsters": [m.state_row() for m in self.monsters],
+            # monsters, boss, base, structures, bullets, lobs, puddles
+            **self.field.state_fields(),
         }

@@ -82,6 +82,95 @@ ERR_NAME = "INVALID_NAME"  # 이름 규칙 위반
 ERR_WRONG_PHASE = "WRONG_PHASE"  # 지금 단계에서 할 수 없는 요청
 ERR_NOT_ENOUGH_GOLD = "NOT_ENOUGH_GOLD"  # 골드 부족
 
+# ---------------------------------------------------------------
+# 몬스터 (MOSTER_TEST/몬스터_통신_형식_초안.pdf 기준, 검토 전 초안)
+# 좌표·거리는 타일 단위, 각도는 도(0 = 오른쪽, 시계 방향)
+# ---------------------------------------------------------------
+# state.monsters 한 줄: [id, kind, x, y, hp, flags, aim]
+MK_BASE_MELEE = "base_melee"  # 거점 근거리 기본형
+MK_ARMORED = "armored"  # 장갑형
+MK_TRANSPORT = "transport"  # 수송형
+MK_BASE_RANGED = "base_ranged"  # 거점 원거리 기본형
+MK_ARTILLERY = "artillery"  # 포격형
+MK_SNIPER = "sniper"  # 저격형
+MK_PLAYER_MELEE = "player_melee"  # 플레이어 근거리 기본형
+MK_SUICIDE = "suicide"  # 자폭형
+MK_BREAKER = "breaker"  # 돌파형
+MK_PLAYER_RANGED = "player_ranged"  # 플레이어 원거리 기본형
+MK_MACHINE_GUN = "machine_gun"  # 기관총형
+MK_PUDDLE = "puddle"  # 장판형
+MK_BOSS_TRANSPORT = "boss_transport"  # 강화 수송형 보스 (생체 전함)
+MK_BOSS_NEST = "boss_nest"  # 독성 둥지 보스
+MK_NEST_SPLIT = "nest_split"  # 둥지 분열체 (독성 둥지 2페이즈)
+MK_BOSS_IRON = "boss_iron"  # 철갑 파쇄자 보스
+
+# 보스 종류 (정사각형 몸통으로 그림, state.bosses에 정보가 들어감)
+BOSS_KINDS = (MK_BOSS_TRANSPORT, MK_BOSS_NEST, MK_NEST_SPLIT, MK_BOSS_IRON)
+
+# 몬스터 상태 비트 (flags & MF_xxx 로 확인)
+MF_STUN = 1  # 기절 중
+MF_SLOW = 2  # 감속 중
+MF_FUSE = 4  # 자폭 준비 중
+MF_CHARGE = 8  # 돌진 중 (aim = 돌진 방향)
+MF_BURST = 16  # 연사 중 (aim = 조준 방향)
+MF_STAGGER = 32  # 보스 경직 중
+MF_WARN = 64  # 공격 예고 중 (철갑 파쇄자 돌진 예고 / 산성 분출 예고)
+MF_LOCK = 128  # 예고 중 조준 방향 고정
+MF_RAGE = 256  # 광폭화 (철갑 파쇄자 장갑판 0장)
+
+# 보스 요격 포탑 상태 (생체 전함 state.bosses[].turrets, 우·좌·하·상 순서)
+TURRET_IDLE = 0
+TURRET_BURST = 1
+TURRET_DISABLED = 2
+
+# state.bosses 한 칸 (dict): {id, kind, max_hp, ...종류별 정보}
+#   생체 전함: turrets [우, 좌, 하, 상 상태]
+#   철갑 파쇄자: plates (남은 장갑판), plates_max
+#   둥지 분열체: name ("알파" / "베타")
+# state.lanes 한 줄 (돌진 경로): [id, sx, sy, ex, ey, width, style]
+# state.cones 한 줄 (산성 분출 부채꼴): [id, x, y, dir, arc, reach, style]
+#   dir = 가운데 방향(도), arc = 전체 각도(도), reach = 몸 중심부터 끝까지 거리(타일)
+LANE_CHARGE = "charge"  # 돌진 중 (돌파형)
+LANE_WARN = "warn"  # 돌진 예고 - 조준 중
+LANE_LOCK = "lock"  # 돌진 예고 - 방향 고정
+CONE_WARN = "warn"  # 산성 분출 예고 - 조준 중
+CONE_LOCK = "lock"  # 산성 분출 예고 - 방향 고정
+CONE_FIRE = "fire"  # 산성 분출 순간
+
+# 포물선 탄 종류 (state.lobs 한 줄: [lid, kind, sx, sy, tx, ty, t])
+LOB_BLAST = "blast"  # 포격형
+LOB_PUDDLE = "puddle"  # 장판형
+LOB_SPORE = "spore"  # 보스 포자탄
+
+# event 메시지 kind
+EV_DAMAGE = "damage"  # {target, x, y, amount}
+EV_EXPLOSION = "explosion"  # {x, y, r, src}
+EV_SNIPER = "sniper"  # {sx, sy, ex, ey, blocked}
+EV_MONSTER_DEATH = "monster_death"  # {id, mkind, x, y}  (mkind = 몬스터 종류 MK_xxx)
+EV_NOTICE = "notice"  # {x, y, code}
+
+# EV_DAMAGE의 target
+DMG_MONSTER = "monster"
+DMG_PLAYER = "player"
+DMG_BASE = "base"
+DMG_STRUCTURE = "structure"
+DMG_PART = "part"  # 보스 요격 포탑
+
+# EV_NOTICE의 code (화면 문구는 클라이언트가 정함)
+NOTICE_UNSTOPPABLE = "unstoppable"  # 저지 불가
+NOTICE_DESTROYED = "destroyed"  # 구조물 즉시 파괴
+NOTICE_PART_DISABLED = "part_disabled"  # 보스 포탑 무력화
+NOTICE_PLATE_BROKEN = "plate_broken"  # 철갑 파쇄자 장갑판 파괴
+NOTICE_RAGE = "rage"  # 철갑 파쇄자 광폭화
+NOTICE_CRASH = "crash"  # 철갑 파쇄자 충돌 기절
+NOTICE_SPOTTED = "spotted"  # 철갑 파쇄자 플레이어 발견
+NOTICE_FUSE = "fuse"  # 둥지 분열체 자폭 준비
+NOTICE_BOSS_CLEAR = "boss_clear"  # 보스 클리어 (독성 둥지: 분열체 모두 자폭)
+
+# game_over 메시지의 reason
+GO_BASE_DESTROYED = "base_destroyed"
+GO_BOSS_REACHED_BASE = "boss_reached_base"
+
 
 # ---------------------------------------------------------------
 # 메시지 보내기 / 받기

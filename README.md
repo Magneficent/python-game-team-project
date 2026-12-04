@@ -14,27 +14,9 @@ python -m client.main     # 클라이언트 (다른 터미널에서)
 
 `python server/server.py`처럼 파일 경로로 실행하면 `common`을 못 찾으니 꼭 `-m`으로 실행하세요.
 
-### 하나로 실행 (run.py / exe)
-
-```bash
-python run.py            # 서버 + 클라이언트 같이 (방 만드는 사람)
-python run.py --client   # 클라이언트만 (다른 사람 방에 접속)
-python run.py --server   # 서버만
-```
-
-- 파이썬 없이 실행: `release/PythonGame.exe` (위와 같은 옵션 사용, 더블클릭하면 서버 + 클라이언트)
-- exe 다시 만들기 (코드 수정 후):
-  ```bash
-  pip install pyinstaller
-  python -m PyInstaller --noconfirm --onefile --console --name PythonGame --paths . --hidden-import server.server --hidden-import client.main --add-data "client/assets;client/assets" --distpath release run.py
-  ```
-  생기는 `build/`, `PythonGame.spec`은 올리지 않습니다 (.gitignore).
-
 ## 폴더 구조
 
 ```
-run.py          서버·클라 한 번에 실행 (exe 시작 파일)
-release/        PythonGame.exe
 common/
   protocol.py   서버·클라 공용 규약: 포트, 메시지 type, 에러 코드, send_msg/recv_msg
 server/         (pygame 없이 표준 라이브러리만)
