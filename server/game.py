@@ -63,7 +63,7 @@ class Player:
         self.base_speed = base["speed"]
         self.base_damage = base["damage"]
         self.defense = base["defense"]
-        self.can_build = base["can_build"]
+        self.can_build = base["build_enable"] #config 키 이름 변경: can_build → build_enable
         self.skills = list(base["skills"])
         self.weapons = list(base["weapons"])
         self.weapon_idx = 0
@@ -189,7 +189,8 @@ class Game:
         self.field.on_player_hurt = self.on_player_hurt
         self.field.on_bullet_hit = self.on_player_bullet_hit
         self.field.on_structure_lost = self.on_structure_lost
-        self.stone_nodes = {cell: C.STONE_AMOUNT for cell in C.STONE_NODES} #맵의 돌 지점
+        #config 변경: STONE_NODES(좌표 묶음) → STONE_X·STONE_Y(x, y 따로) → zip으로 (x, y) 짝을 만듦
+        self.stone_nodes = {cell: C.STONE_AMOUNT for cell in zip(C.STONE_X, C.STONE_Y)} #맵의 돌 지점
 
     def unlocked_rounds(self):
         #이어하기가 없으므로 항상 1라운드만 열림 (클라이언트 라운드 선택 화면 호환용)
@@ -330,7 +331,7 @@ class Game:
         skill = p.skills[slot]
         if getattr(self, "_skill_{}".format(skill))(p, C.SKILLS[skill]) is False:
             return #효과가 없었으면 쿨타임도 돌지 않음
-        p.skill_cd[slot] = C.SKILLS[skill]["cooldown"]
+        p.skill_cd[slot] = C.SKILLS[skill]["cooltime"] #config 키 이름 변경: cooldown → cooltime
         self.event(P.EV_SKILL, player=p.id, skill=skill,
                    x=round(p.x, 2), y=round(p.y, 2), r=C.SKILLS[skill].get("range", 0))
 
@@ -382,7 +383,7 @@ class Game:
             raise GameError(P.ERR_DEAD)
         if p.interact_cd > 0:
             return #너무 빨리 누름 (응답 없이 무시)
-        p.interact_cd = C.INTERACT_COOLDOWN
+        p.interact_cd = C.INTERACT_COOLTIME #config 이름 변경: INTERACT_COOLDOWN → INTERACT_COOLTIME
         if self.phase == P.PHASE_EXTRACT:
             if self.heli_stage != "landed":
                 raise GameError(P.ERR_WRONG_PHASE)
@@ -393,7 +394,7 @@ class Game:
             self.message("{} 님이 헬기에 탔습니다".format(p.name))
             self._check_all_boarded()
             return
-        best, best_d = None, C.GATHER_RANGE
+        best, best_d = None, C.PARMING_RANGE #config 이름 변경: GATHER_RANGE → PARMING_RANGE
         for cell, amount in self.stone_nodes.items():
             if amount <= 0:
                 continue
@@ -402,13 +403,13 @@ class Game:
                 best, best_d = cell, d
         if best is None:
             raise GameError(P.ERR_NOTHING)
-        got = min(C.GATHER_AMOUNT, self.stone_nodes[best])
+        got = min(C.PARMING_AMOUNT, self.stone_nodes[best]) #config 이름 변경: GATHER_AMOUNT → PARMING_AMOUNT
         self.stone_nodes[best] -= got #다 캐도 쉬는 시간에 refill_stone()이 다시 채움
         p.stone += got
 
     def refill_stone(self):
         #쉬는 시간이 시작될 때 돌 지점을 처음 양으로 다시 채움 (회의 결정: 돌은 재생성)
-        for cell in C.STONE_NODES:
+        for cell in zip(C.STONE_X, C.STONE_Y): #config 변경: STONE_NODES → STONE_X·STONE_Y 짝
             if cell not in self.field.structures:
                 self.stone_nodes[cell] = C.STONE_AMOUNT
 
@@ -476,8 +477,7 @@ class Game:
             t = clamp(rel.x * d.x + rel.y * d.y, 0.0, cfg["range"]) #선분 위 가장 가까운 점
             closest = start + d * t
             if closest.distance_to(m.pos) <= m.radius + cfg["width"]:
-                far = max(0.0, t - C.SCOUT_FAR_START) * C.SCOUT_FAR_BONUS
-                m.take_damage(p.skill_damage(cfg["damage"]) * (1 + far), start)
+                m.take_damage(p.skill_damage(cfg["damage"]), start) #거리 보너스 삭제: 거리와 상관없이 같은 피해
         self.event(P.EV_BEAM, sx=round(start.x, 2), sy=round(start.y, 2),
                    ex=round(end.x, 2), ey=round(end.y, 2))
 
@@ -981,8 +981,7 @@ class Game:
         #총 한 번 쏘기 (일반 사격·차지샷이 같이 씀)
         w = p.weapon
         p.fire_cd = 1.0 / (w["rate"] * p.rate_mul)
-        far = C.SCOUT_FAR_BONUS if p.character == "scout" else 0.0
-        aim = self._aim_vec(p)
+        aim = self._aim_vec(p) #거리 보너스 삭제: 정찰가용 far 값을 뺌
         dmg = p.bullet_damage() * mul
         pellets = w.get("pellets", 1) #한 번에 나가는 탄 수 (샷건 3, 나머지 1)
         for i in range(pellets):
@@ -992,10 +991,10 @@ class Game:
                 #공격가 「아킴보」: 같은 총을 하나 더 든 것처럼 조준선 양옆에서 한 발씩
                 side = Vec(-d.y, d.x) * p.perks["akimbo"]["spread"]
                 for offset in (side, side * -1):
-                    self.field.add_player_bullet(p, d, dmg, w["range"], far, pierce,
+                    self.field.add_player_bullet(p, d, dmg, w["range"], pierce, #far 인자 뺌
                                                  start=(p.x + offset.x, p.y + offset.y))
             else:
-                self.field.add_player_bullet(p, d, dmg, w["range"], far, pierce)
+                self.field.add_player_bullet(p, d, dmg, w["range"], pierce) #far 인자 뺌
 
     def _update_charge(self, p, dt):
         #정찰가 「차지샷」

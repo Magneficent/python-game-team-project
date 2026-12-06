@@ -58,9 +58,7 @@ class Bullet:
         self.vel = direction.normalize() * (speed or BULLET_SPEED)
         self.max_dist = max_dist
         self.travelled = 0.0
-        self.atk = atk
-        self.base_atk = atk #거리 보너스 계산 전 피해
-        self.far_bonus = 0.0 #정찰가: 먼 거리 1타일당 피해 증가율
+        self.atk = atk #정찰가 거리 보너스 삭제: base_atk·far_bonus 값을 뺌 (피해는 atk 그대로)
         self.hits = hits
         self.src = src #쏜 주체: 플레이어면 "p", 몬스터면 kind 코드
         self.radius = BULLET_RADIUS
@@ -179,12 +177,11 @@ class Battlefield:
         player.kb_vel = direction.normalize() * dist_tiles / KNOCKBACK_TIME
         player.kb_t = KNOCKBACK_TIME
 
-    def add_player_bullet(self, player, aim, atk, max_dist, far_bonus=0.0, pierce=0, start=None):
+    def add_player_bullet(self, player, aim, atk, max_dist, pierce=0, start=None): #거리 보너스 삭제: far_bonus 인자 뺌
         #플레이어 사격
         b = self.add_bullet(start or (player.x, player.y), Vec(aim), max_dist, atk, "monster", "p",
                             speed=C.PLAYER_BULLET_SPEED)
         if b is not None:
-            b.far_bonus = far_bonus
             b.owner = player #증강 효과(둔화·흡혈·넉백 등)를 누구 것으로 적용할지
             b.pierce = pierce
         return b
@@ -419,9 +416,7 @@ class Battlefield:
             if b.travelled >= b.max_dist or not self.map_box.contains(b.pos):
                 b.dead = True
                 return
-            if b.far_bonus: #정찰가: 멀리 날아갈수록 피해 증가
-                extra = max(0.0, b.travelled - C.SCOUT_FAR_START)
-                b.atk = b.base_atk * (1 + b.far_bonus * extra)
+            #정찰가 거리 보너스 삭제: 날아간 거리에 따라 피해를 올리던 계산을 뺌
             if b.hits == "monster":
                 for m in self.monsters:
                     if not m.remove and m.id not in b.hit_ids and m.hit_test(b):
