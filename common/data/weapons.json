@@ -1,0 +1,6 @@
+{
+  "weapons": [
+    {"key":"smg", "name":"기관단총", "price":120, "damage":16, "rate":6, "attack_range":420, "muzzle_x":21, "sprite":"game/weapons/smg.png", "icon":"shop/items/smg.png"},
+    {"key":"rifle", "name":"전술 소총", "price":200, "damage":32, "rate":4, "attack_range":615, "muzzle_x":28, "sprite":"game/weapons/rifle.png", "icon":"shop/items/rifle.png"}
+  ]
+}

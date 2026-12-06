@@ -15,17 +15,40 @@
 import socket
 import threading
 import time
+import traceback
 
+from common import config as C
 from common import protocol as P
 from server.game import Game, GameError
 
 
+def lan_addresses():
+    """다른 PC가 접속할 때 입력할 이 PC의 IP 목록 (같은 공유기 안)."""
+    addrs = set()
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            addrs.add(info[4][0])
+    except OSError:
+        pass
+    try:  # 실제로 밖으로 나가는 인터페이스의 IP (패킷은 보내지 않음)
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))
+            addrs.add(s.getsockname()[0])
+    except OSError:
+        pass
+    return sorted(a for a in addrs if not a.startswith("127."))
+
+
 class Server:
-    def __init__(self, host=P.HOST, port=P.PORT):
+    def __init__(self, host=P.HOST, port=P.PORT, game=None):
         self.host = host
         self.port = port
-        self.game = Game()
+        self.game = game or Game()
         self.lock = threading.Lock()  # game과 clients를 보호하는 잠금
+        # [완성본 추가] 보내기 잠금: 게임 루프와 접속자 스레드가 같은 소켓에 동시에 sendall하면
+        # 두 메시지의 바이트가 섞일 수 있어서, 꺼내기부터 보내기까지 한 번에 한 스레드만 하게 함
+        # (꺼낸 순서대로 나가므로 메시지 순서도 지켜짐). game 잠금과는 별개라 계산은 막지 않음
+        self.send_lock = threading.RLock()
         self.clients = {}  # player_id -> socket
         self.next_id = 1  # 접속 순서대로 붙이는 번호
         self.running = True
@@ -54,10 +77,13 @@ class Server:
     def start(self):
         listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         # 서버를 껐다 바로 켜도 "포트 사용 중" 오류가 나지 않게
-        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # [완성본] SO_REUSEADDR는 쓰지 않음: 윈도우에서는 켜면 서버 두 개가 같은 포트에 뜰 수 있어서
         listener.bind((self.host, self.port))
         listener.listen()
+        self.listener = listener
         print(f"[server] {self.host}:{self.port} 에서 대기 중 (Ctrl+C로 종료)")
+        for ip in lan_addresses():
+            print(f"[server] 다른 PC에서는 이 주소로 접속: {ip}")
 
         threading.Thread(target=self.game_loop, daemon=True).start()
 
@@ -125,7 +151,10 @@ class Server:
                 handler(pid, msg)
             except GameError as e:
                 # 게임 규칙상 거절: 코드만 보내고 문구는 클라이언트가 정함
-                self.game.to(pid, {"type": P.ERROR, "code": e.code})
+                self.game.to(pid, {"type": P.ERROR, "code": e.code, "req": mtype})
+            except Exception:  # noqa: BLE001 - 이상한 메시지 하나로 접속자 스레드가 죽지 않게
+                traceback.print_exc()
+                self.game.to(pid, {"type": P.ERROR, "code": P.ERR_BAD_MESSAGE, "req": mtype})
         self.flush()
 
     # ------------------------------------------------------------
@@ -136,7 +165,11 @@ class Server:
         next_tick = time.perf_counter()
         while self.running:
             with self.lock:
-                self.game.update(dt)
+                try:
+                    self.game.update(dt)
+                except Exception:  # noqa: BLE001 - 버그 하나로 게임 루프 스레드가 멈추지 않게
+                    traceback.print_exc()
+                    self.game.take_outbox()  # 반쯤 만들어진 메시지는 버림
             self.flush()
 
             # 처리 시간을 빼고 남은 만큼만 쉼 (틱 간격 유지)
@@ -152,22 +185,25 @@ class Server:
     # ------------------------------------------------------------
     def flush(self):
         """game.outbox에 쌓인 메시지를 lock 밖에서 보낸다."""
-        with self.lock:
-            out = self.game.take_outbox()
-            targets = dict(self.clients)
-        for target, msg in out:
-            if target is None:  # None = 모두에게
-                for pid in targets:
-                    self.send(pid, msg, targets)
-            else:
-                self.send(target, msg, targets)
+        with self.send_lock:
+            with self.lock:
+                out = self.game.take_outbox()
+                targets = dict(self.clients)
+            for target, msg in out:
+                data = P.encode_msg(msg)  # 모두에게 보낼 때도 JSON 변환은 한 번만
+                for pid in (targets if target is None else (target,)):  # None = 모두에게
+                    self._send_bytes(targets.get(pid), data)
 
     def send(self, pid, msg, targets=None):
-        sock = (targets or self.clients).get(pid)
+        """메시지 하나를 바로 보냄 (ping 응답 등)."""
+        with self.send_lock:
+            self._send_bytes((targets or self.clients).get(pid), P.encode_msg(msg))
+
+    def _send_bytes(self, sock, data):
         if sock is None:
             return
         try:
-            P.send_msg(sock, msg)
+            sock.sendall(data)
         except OSError:
             pass  # 끊긴 소켓은 client_loop가 정리함
 
