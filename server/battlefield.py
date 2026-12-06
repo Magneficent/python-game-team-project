@@ -6,6 +6,9 @@
 - state 메시지에 들어갈 칸은 state_fields()가 만든다.
 - 형식: MOSTER_TEST/몬스터_통신_형식_초안.pdf (검토 전 초안)
 - 모든 좌표·거리는 타일 단위.
+- 밸런스(server/balance.py): 게임 진행 담당이 웨이브 시작 때 set_wave(n)을 부른다.
+  새로 생기는 몬스터의 HP / def가 그 웨이브 기준으로 정해지고,
+  몬스터가 플레이어에게 주는 피해에 × H/100이 붙는다 (거점·구조물 피해는 그대로).
 
 [몬스터 파트가 아닌 부분 - 테스트·상속용 임시 구현]
 이 파일은 몬스터(좀비) 파트 담당이 만들었다. 거점·플레이어·구조물·맵은 각 담당이 구현하기 전까지
@@ -17,9 +20,10 @@
 """
 
 from common import protocol as P
+from server.balance import BLAST_VS_MONSTER_RATIO, calc_damage, clamp_wave, player_damage_mul, wave_a
 from server.dummy_data import DUMMY_BASE, DUMMY_MAP, DUMMY_PLAYER, DUMMY_STRUCTURE
 from server.geom import Box, Vec, clamp
-from server.monsters import KNOCKBACK_TIME, MONSTER_CLASSES, calc_damage
+from server.monsters import KNOCKBACK_TIME, MONSTER_CLASSES
 
 # ---------------------------------------------------------------
 # [임시-맵/거점/구조물/플레이어] 다른 파트 값 (server/dummy_data.py에서 가져옴)
@@ -127,6 +131,20 @@ class Battlefield:
         self.pending_spawns = []  # (클래스, 위치)
         self.pending_explosions = []  # (위치, 반경, atk, 원인 몬스터, 구조물 피해 여부, src)
         self._next_id = 1
+        self.wave = 1  # 현재 웨이브 (set_wave로 바꿈)
+        self.gold_kills = 0  # 골드를 주는 몬스터 처치 수 (take_gold_kills로 꺼냄)
+
+    # ------------------------------------------------------------
+    # 웨이브 / 골드 (게임 진행·상점 담당이 부름)
+    # ------------------------------------------------------------
+    def set_wave(self, wave):
+        """웨이브 시작 때 부른다. 이후 생기는 몬스터의 HP / def, 플레이어 피해 배율이 바뀜"""
+        self.wave = clamp_wave(wave)
+
+    def take_gold_kills(self):
+        """지난번 이후 골드를 주는 몬스터를 몇 마리 잡았는지 (골드 = 수 × balance.KILL_GOLD)"""
+        n, self.gold_kills = self.gold_kills, 0
+        return n
 
     def new_id(self):
         i = self._next_id
@@ -151,6 +169,7 @@ class Battlefield:
     def hit_player(self, player, atk):
         if player is None or player.hp <= 0:
             return
+        atk *= player_damage_mul(self.wave)  # 플레이어에게만 × H/100 (상점 체력 강화에 맞춤)
         dmg = calc_damage(atk, player.defense)
         player.hp -= dmg
         self.damage_event(P.DMG_PLAYER, (player.x, player.y), dmg)
@@ -213,6 +232,8 @@ class Battlefield:
     def on_monster_killed(self, m):
         # 몬스터 종류는 mkind (event의 "kind"는 이벤트 종류라서 이름이 겹치지 않게)
         self.event(P.EV_MONSTER_DEATH, id=m.id, mkind=m.KIND, x=round(m.pos.x, 2), y=round(m.pos.y, 2))
+        if m.gives_gold:
+            self.gold_kills += 1
 
     def take_events(self):
         out, self.events = self.events, []
@@ -308,9 +329,10 @@ class Battlefield:
                 for p in self.alive_players():
                     if pos.distance_to((p.x, p.y)) <= radius + p.radius:
                         self.hit_player(p, atk)
+                m_atk = BLAST_VS_MONSTER_RATIO * wave_a(self.wave)  # 몬스터에게는 1.2 × A
                 for m in list(self.monsters):
                     if m is not src_m and not m.remove and m.pos.distance_to(pos) <= radius + m.radius:
-                        m.take_damage(atk, pos)  # 폭발 중심 = 피해가 온 방향
+                        m.take_damage(m_atk, pos)  # 폭발 중심 = 피해가 온 방향
             else:
                 cls, pos = self.pending_spawns.pop(0)
                 self.spawn(cls, pos)

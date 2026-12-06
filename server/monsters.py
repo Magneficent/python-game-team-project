@@ -7,8 +7,13 @@
 - 클라이언트는 state.monsters로 받은 [id, kind, x, y, hp, flags, aim]을 그리기만 한다.
   보스 추가 정보는 boss_info() -> state.bosses, 돌진 경로는 lanes() -> state.lanes,
   산성 분출 부채꼴은 cones() -> state.cones.
-- 따로 적히지 않은 스탯은 기획서 임시 규칙대로 모두 1. HP 등 기획에 없는 값은 임시값.
+- 따로 적히지 않은 스탯은 기획서 임시 규칙대로 모두 1. 기획에 없는 값은 임시값.
+- HP / def는 고정값이 아니라 웨이브의 기준 공격력 A로 계산한다 (server/balance.py, 기획서 '밸런스 규칙').
+    def = DEF_RATIO × A,  HP = HITS × (A - def)   (보스는 × 인원 수)
+  A는 몬스터가 생길 때의 field.wave로 정해진다.
+- 공격력(atk)은 기획서 값 그대로. 플레이어에게 줄 때만 battlefield가 × H/100을 붙인다.
 - 도발은 추후 구현 (can_be_taunted로 면역 여부만 제공).
+  거점 공격 일반 몬스터 6종은 모두 도발 무시 (IMMUNE에 'taunt').
 """
 
 import functools
@@ -17,17 +22,13 @@ import random
 from dataclasses import dataclass
 
 from common import protocol as P
+from server.balance import calc_damage, wave_a
 from server.geom import Box, Vec
 
 # ---------------------------------------------------------------
 # 기획서 공통 규칙
 # ---------------------------------------------------------------
 KNOCKBACK_TIME = 0.25  # 넉백이 진행되는 시간(초, 테스트용 값)
-
-
-def calc_damage(atk, defense):
-    """임시 규칙 피해 공식: atk × (1 - def/(def+10))"""
-    return atk * (1 - defense / (defense + 10))
 
 
 def spd_tiles(spd):
@@ -37,12 +38,10 @@ def spd_tiles(spd):
 
 @dataclass(frozen=True)
 class Stats:
-    """몬스터 기본 스탯 (통합 규칙 단위)"""
+    """몬스터 기본 스탯 (통합 규칙 단위). HP / def는 웨이브로 계산하므로 여기 없음"""
 
-    hp: float  # 체력
-    atk: float  # 공격력
+    atk: float  # 공격력 (기획서 값. 플레이어에게는 × H/100)
     aspd: float  # 공격속도 (1초당 공격 횟수)
-    defense: float  # 방어력 (def는 파이썬 예약어라 defense)
     spd: float  # 이동속도 (1spd = 1초당 0.5타일)
     rng: float  # 공격사거리 (1rng = 1타일)
 
@@ -61,8 +60,13 @@ class Monster:
     HEAVY = False  # True면 다른 몬스터/구조물에 밀리지 않음(보스)
 
     # ---- 스탯 ----
-    STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=1, rng=1)
+    STATS = Stats(atk=1, aspd=1, spd=1, rng=1)
     IMMUNE = frozenset()  # 무시하는 상태이상: 'slow' | 'knockback' | 'stun' | 'taunt'
+    # ---- 밸런스 (웨이브 기준 공격력 A에 대한 비율) ----
+    DEF_RATIO = 0.2  # def = DEF_RATIO × A
+    HITS = 1  # 기준 공격력으로 잡는 데 필요한 기본 공격 횟수 -> HP = HITS × (A - def)
+    BOSS = False  # True면 HP × 인원 수
+    GIVES_GOLD = True  # False면 처치해도 골드 없음 (보스, 보스가 소환한 몬스터)
 
     def __init__(self, field, mid, pos):
         self.field = field
@@ -70,12 +74,15 @@ class Monster:
         self.pos = Vec(pos)
         self.radius = self.RADIUS
         s = self.STATS
-        self.hp = s.hp
         self.atk = s.atk
         self.aspd = s.aspd
-        self.defense = s.defense
         self.spd = s.spd
         self.rng = s.rng
+        self.wave = field.wave  # 생길 때의 웨이브 (이후 웨이브가 바뀌어도 스탯은 그대로)
+        self.wave_a = wave_a(self.wave)
+        self.defense = self.DEF_RATIO * self.wave_a
+        self.max_hp = self.hp = self.base_hp() * self.hp_mul()
+        self.gives_gold = self.GIVES_GOLD
 
         self.attack_timer = 1 / self.aspd  # 등장 직후 바로 공격 가능
         self.remove = False  # True가 되면 battlefield가 목록에서 뺌
@@ -86,6 +93,15 @@ class Monster:
         self.kb_vel = Vec()
         self.kb_t = 0.0
         self.blocked_by = None  # 이동을 막고 있는 구조물
+
+    # ---------- 밸런스 ----------
+    def base_hp(self):
+        """인원 배율 전 HP = HITS × (A - def)"""
+        return self.HITS * (self.wave_a - self.defense)
+
+    def hp_mul(self):
+        """보스는 HP × 인원 수 (최소 1)"""
+        return max(1, len(self.field.players)) if self.BOSS else 1
 
     # ---------- 대상 ----------
     def target_player(self):
@@ -290,23 +306,25 @@ class MeleeBaseBasic(Monster):
     KIND = P.MK_BASE_MELEE
     TARGET, RANGED = "base", False
     RADIUS = 0.35
-    STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=1, rng=1)
+    STATS = Stats(atk=1, aspd=1, spd=1, rng=1)
+    IMMUNE = frozenset({"taunt"})  # 거점 공격 몬스터는 도발 무시
 
 
 class Armored(Monster):
     KIND = P.MK_ARMORED
     TARGET, RANGED = "base", False
     RADIUS = 0.42
-    STATS = Stats(hp=10, atk=1, aspd=1, defense=5, spd=1, rng=1)
+    STATS = Stats(atk=1, aspd=1, spd=1, rng=1)
     IMMUNE = frozenset({"slow", "knockback", "stun", "taunt"})  # 저지 불가
+    DEF_RATIO, HITS = 0.7, 14  # 높은 방어력: 기본형의 약 14배를 버팀
 
 
 class Transport(Monster):
     KIND = P.MK_TRANSPORT
     TARGET, RANGED = "base", False
     RADIUS = 0.45
-    STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=5, rng=1)
-    IMMUNE = frozenset({"taunt"})
+    STATS = Stats(atk=1, aspd=1, spd=5, rng=1)
+    IMMUNE = frozenset({"taunt"})  # 거점 공격 몬스터는 도발 무시
     # ---- 특수 수치 ----
     ARRIVAL_ATK = 10  # 거점/구조물 도달 시 큰 피해
     SPAWN_TYPE = MeleeBaseBasic  # 스폰하는 몬스터 (거점을 향해 진격)
@@ -342,14 +360,16 @@ class RangedBaseBasic(Monster):
     KIND = P.MK_BASE_RANGED
     TARGET, RANGED = "base", True
     RADIUS = 0.35
-    STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=1, rng=5)
+    STATS = Stats(atk=1, aspd=1, spd=1, rng=5)
+    IMMUNE = frozenset({"taunt"})  # 거점 공격 몬스터는 도발 무시
 
 
 class Artillery(Monster):
     KIND = P.MK_ARTILLERY
     TARGET, RANGED = "base", True
     RADIUS = 0.35
-    STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=1, rng=8)
+    STATS = Stats(atk=1, aspd=1, spd=1, rng=8)
+    IMMUNE = frozenset({"taunt"})  # 거점 공격 몬스터는 도발 무시
     # ---- 특수 수치 ----
     BLAST_RADIUS = 2  # 범위 피해 반경(타일)
 
@@ -364,7 +384,8 @@ class Sniper(Monster):
     KIND = P.MK_SNIPER
     TARGET, RANGED = "base", True
     RADIUS = 0.35
-    STATS = Stats(hp=1, atk=8, aspd=1, defense=1, spd=1, rng=12)
+    STATS = Stats(atk=8, aspd=1, spd=1, rng=12)
+    IMMUNE = frozenset({"taunt"})  # 거점 공격 몬스터는 도발 무시
 
     def attack(self):
         self.field.sniper_shot(self.pos, self.target_point(), self.atk)
@@ -378,14 +399,14 @@ class MeleePlayerBasic(Monster):
     KIND = P.MK_PLAYER_MELEE
     TARGET, RANGED = "player", False
     RADIUS = 0.35
-    STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=1, rng=1)
+    STATS = Stats(atk=1, aspd=1, spd=1, rng=1)
 
 
 class Suicide(Monster):
     KIND = P.MK_SUICIDE
     TARGET, RANGED = "player", False
     RADIUS = 0.35
-    STATS = Stats(hp=1, atk=7, aspd=1, defense=1, spd=3, rng=1)  # atk = 자폭 피해
+    STATS = Stats(atk=7, aspd=1, spd=3, rng=1)  # atk = 자폭 피해
     # ---- 특수 수치 ----
     FUSE_TIME = 2.0  # 자폭까지 딜레이(초)
     FUSE_SPEED_MUL = 0.5  # 딜레이 중 추격 속도 배율(기본 이동속도의 절반, 임시값)
@@ -446,7 +467,8 @@ class Breaker(Monster):
     KIND = P.MK_BREAKER
     TARGET, RANGED = "player", False
     RADIUS = 0.4
-    STATS = Stats(hp=1, atk=2, aspd=1, defense=2, spd=1, rng=1)
+    STATS = Stats(atk=2, aspd=1, spd=1, rng=1)
+    DEF_RATIO, HITS = 0.4, 2  # 장갑형보다 낮고 기본형보다 높은 방어력
     # ---- 특수 수치 ----
     CHARGE_ATK = 5  # 돌진 공격 피해 (플레이어 / 거점 / 구조물 같음)
     CHARGE_START = 2  # 돌진 시작 거리(rng)
@@ -531,14 +553,14 @@ class RangedPlayerBasic(Monster):
     KIND = P.MK_PLAYER_RANGED
     TARGET, RANGED = "player", True
     RADIUS = 0.35
-    STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=1, rng=5)
+    STATS = Stats(atk=1, aspd=1, spd=1, rng=5)
 
 
 class MachineGun(Monster):
     KIND = P.MK_MACHINE_GUN
     TARGET, RANGED = "player", True
     RADIUS = 0.35
-    STATS = Stats(hp=1, atk=1.2, aspd=3, defense=1, spd=1, rng=5)  # aspd = 연발 중 사격 속도
+    STATS = Stats(atk=1.2, aspd=3, spd=1, rng=5)  # aspd = 연발 중 사격 속도
     # ---- 특수 수치 ----
     BURST_TIME = 3.0  # 연발 지속시간(초)
     PAUSE_TIME = 1.0  # 연발 후 딜레이(초, aspd와 무관한 고정값)
@@ -611,7 +633,7 @@ class PuddleThrower(Monster):
     KIND = P.MK_PUDDLE
     TARGET, RANGED = "player", True
     RADIUS = 0.35
-    STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=1, rng=5)  # atk = 장판 1회 피해
+    STATS = Stats(atk=1, aspd=1, spd=1, rng=5)  # atk = 장판 1회 피해
     # ---- 특수 수치 ----
     PUDDLE_RADIUS = 2  # 장판 반경(타일)
     PUDDLE_DURATION = 6.0  # 장판 지속시간(초)
@@ -682,8 +704,9 @@ class TransportBoss(Monster):
     HALF = 1.5  # 본체 정사각형 반 변(타일) -> 3x3 타일 (임시값)
     RADIUS = 1.5  # 폭발 판정 / 밀어내기용 원 크기
     HEAVY = True
-    STATS = Stats(hp=100, atk=1, aspd=1, defense=1, spd=1, rng=1)  # HP, def는 임시값
+    STATS = Stats(atk=1, aspd=1, spd=1, rng=1)
     IMMUNE = frozenset({"slow", "knockback", "stun", "taunt"})  # 저지 불가
+    DEF_RATIO, HITS, BOSS, GIVES_GOLD = 0.2, 100, True, False  # 솔로 기준 기본 공격 100대
     # ---- 특수 수치 (기획서에 수치가 없는 것은 임시값) ----
     STAGGER_TIME = 0.5  # 방어 시설 파괴 후 경직(초)
     PART_TO_BODY = 1 / 3  # 요격 포탑 피해 중 본체가 받는 비율
@@ -697,7 +720,7 @@ class TransportBoss(Monster):
     SPORE_COUNT = 3  # 포탄 1발당 소환 수
     SPORE_CAP = 30  # 포탄으로 소환된 좀비 상한선
     # 요격 포탑 (공격 방식은 기관총형과 같음)
-    TURRET_DURABILITY = 8
+    TURRET_HITS = 4  # 요격 포탑 내구도 = 기본 공격 4대 분량 (4 × (A - def))
     TURRET_ARC = 100  # 정면 기준 전체 공격 각도(도)
     SOLO_TURRET_ARC = 180  # 솔로 모드: 진행 방향 기준 좌우 2기만 작동, 각도 확대 (임시값)
     TURRET_ATK = MachineGun.STATS.atk
@@ -711,8 +734,9 @@ class TransportBoss(Monster):
         self.stagger_t = 0.0
         self.spores = []  # 포탄으로 소환한 좀비 (상한선 계산용)
         self.cannon = BossPart("포격포", (0, 0), (0, 0), 0.45, 0)  # 위치 / 공격 타이머만 사용
+        durability = self.TURRET_HITS * (self.wave_a - self.defense)
         self.turrets = [
-            BossPart(name, d * self.HALF, d, 0.3, self.TURRET_DURABILITY)
+            BossPart(name, d * self.HALF, d, 0.3, durability)
             for name, d in (("우", Vec(1, 0)), ("좌", Vec(-1, 0)), ("하", Vec(0, 1)), ("상", Vec(0, -1)))
         ]  # 순서 = state.boss.turrets 순서 (우·좌·하·상)
         # 솔로 모드(등장 시점 플레이어 1명 이하): 진행 방향 기준 좌우 2기만 작동
@@ -804,7 +828,9 @@ class TransportBoss(Monster):
         for _ in range(self.SPORE_COUNT):
             p = pos + Vec(random.uniform(-0.6, 0.6), random.uniform(-0.6, 0.6))
             self.field.clamp_to_map(p, self.SPORE_TYPE.RADIUS)
-            self.spores.append(self.field.spawn(self.SPORE_TYPE, p))
+            m = self.field.spawn(self.SPORE_TYPE, p)
+            m.gives_gold = False  # 보스가 소환한 몬스터는 골드 없음
+            self.spores.append(m)
 
     # ---------- 요격 포탑 ----------
     def turret_target(self, t):
@@ -850,7 +876,7 @@ class TransportBoss(Monster):
 
     def boss_info(self):
         """state.boss 에 들어갈 추가 정보"""
-        return {"id": self.id, "kind": self.KIND, "max_hp": self.STATS.hp,
+        return {"id": self.id, "kind": self.KIND, "max_hp": round(self.max_hp, 2),
                 "turrets": [t.state_code() for t in self.turrets]}  # fmt: skip
 
 
@@ -1014,8 +1040,9 @@ class ToxicNest(AcidSprayer, SquareBody, Monster):
     HALF = 1.5  # 본체 정사각형 반 변(타일) -> 3x3 타일 (임시값)
     RADIUS = 1.5  # 폭발 판정 / 밀어내기용 원 크기
     HEAVY = True
-    STATS = Stats(hp=100, atk=1, aspd=1, defense=1, spd=1, rng=1)  # 임시값
+    STATS = Stats(atk=1, aspd=1, spd=1, rng=1)  # 임시값
     IMMUNE = frozenset({"taunt", "knockback", "stun"})  # 도발 / 넉백 / 기절 무시 (감속만 받음)
+    DEF_RATIO, HITS, BOSS, GIVES_GOLD = 0.2, 100, True, False  # 솔로 기준 기본 공격 100대
     # ---- 특수 수치 (임시값) ----
     SPIRAL_START = 11  # 나선 시작 반경(타일, 거점 중심 기준)
     SPIRAL_SHRINK = 0.0625  # 반경 감소 속도(초당 타일)
@@ -1024,7 +1051,7 @@ class ToxicNest(AcidSprayer, SquareBody, Monster):
     SUMMON_COUNT = 3  # 1회 소환 수
     SUMMON_INTERVAL = 12.0  # 소환 주기(초)
     SUMMON_CAP = 12  # 소환한 자폭형 상한선
-    SPLIT_HP_RATIO = 0.4  # 분열체 체력 = 둥지 최대 체력의 40%
+    SPLIT_HP_RATIO = 0.4  # 분열체 체력 = 둥지 체력의 40% (NestSplit.HITS로 계산)
     SPLIT_GAP = 1.2  # 분열체가 좌우로 떨어져 생기는 거리(타일)
 
     def __init__(self, field, mid, pos):
@@ -1055,7 +1082,9 @@ class ToxicNest(AcidSprayer, SquareBody, Monster):
         for _ in range(self.SUMMON_COUNT):
             p = self.pos + Vec(1, 0).rotate(random.uniform(0, 360)) * (self.HALF + r + 0.2)
             self.field.clamp_to_map(p, r)
-            self.summons.append(self.field.spawn(self.SUMMON_TYPE, p))
+            m = self.field.spawn(self.SUMMON_TYPE, p)
+            m.gives_gold = False  # 보스가 소환한 몬스터는 골드 없음
+            self.summons.append(m)
 
     def act(self, dt):
         if self.stagger_t > 0:
@@ -1104,7 +1133,7 @@ class ToxicNest(AcidSprayer, SquareBody, Monster):
         return self.acid_dir.angle() if self.acid_t is not None else None
 
     def boss_info(self):
-        return {"id": self.id, "kind": self.KIND, "max_hp": self.STATS.hp}
+        return {"id": self.id, "kind": self.KIND, "max_hp": round(self.max_hp, 2)}
 
 
 class NestTeam:
@@ -1152,7 +1181,8 @@ class NestSplit(AcidSprayer, SquareBody, Monster):
     - 대상 선택 (추격과 산성 분출 대상은 같음): 1순위 도발(추후 구현),
       2순위 자기 그룹에서 HP 비율이 가장 낮은 플레이어, 3순위 HP 비율이 같으면 가장 가까운 플레이어
       산성 분출 직후 또는 마지막으로 고른 뒤 3초가 지났을 때만 다시 고름 (예고 중에는 바꾸지 않음)
-    - 처치되면 자폭 범위를 표시하며 2초 퓨즈 동안 절반 속도로 추격 후 자폭 (피해 10, 반경 2.5)
+    - 처치되면 자폭 범위를 표시하며 2초 퓨즈 동안 절반 속도로 추격 후 자폭
+      (플레이어 피해 10 × H/100, 몬스터 피해 1.2 × A, 반경 2.5)
       퓨즈 중에는 무적 + 도발 무시. 폭발은 플레이어와 몬스터 모두에게 적용
     - 솔로 모드: 알파 / 베타 산성 분출 쿨타임을 2.5초 어긋나게 시작, 한쪽이 예고 중이면 다른 쪽은 시작하지 않음
     """
@@ -1162,7 +1192,9 @@ class NestSplit(AcidSprayer, SquareBody, Monster):
     HALF = 1.0  # 2x2 타일 (임시값)
     RADIUS = 1.0
     HEAVY = True
-    STATS = Stats(hp=ToxicNest.STATS.hp * ToxicNest.SPLIT_HP_RATIO, atk=1, aspd=1, defense=1, spd=2, rng=1)
+    STATS = Stats(atk=1, aspd=1, spd=2, rng=1)
+    DEF_RATIO, BOSS, GIVES_GOLD = 0.2, True, False
+    HITS = ToxicNest.HITS * ToxicNest.SPLIT_HP_RATIO  # 둥지의 40% = 기본 공격 40대
     # ---- 특수 수치 (임시값) ----
     ACID_CD = 5.0
     SOLO_ACID_CD = 6.0
@@ -1288,7 +1320,7 @@ class NestSplit(AcidSprayer, SquareBody, Monster):
         return [] if self.fuse_t is not None else super().cones()
 
     def boss_info(self):
-        return {"id": self.id, "kind": self.KIND, "max_hp": self.STATS.hp, "name": self.name}
+        return {"id": self.id, "kind": self.KIND, "max_hp": round(self.max_hp, 2), "name": self.name}
 
 
 # ---------------- 보스 3: 철갑 파쇄자 ----------------
@@ -1296,7 +1328,7 @@ class IronCrusher(SquareBody, Monster):
     """
     장갑형 + 돌파형 강화 버전 보스 (철갑 파쇄자)
     - 방향별 장갑: 바라보는 방향 기준 정면 90도 / 후면 90도 / 나머지 측면. 기절 중에는 전 방향 def 0
-      정면 def는 남은 장갑판 수에 따라 20 -> 14 -> 8 -> 0, 장갑판이 모두 깨지면 측면도 0
+      정면 def는 남은 장갑판 수에 따라 0.7A -> 0.6A -> 0.4A -> 0, 측면 0.3A, 장갑판이 모두 깨지면 측면도 0
     - 저지 불가(부분): 감속 / 넉백 / 기절 무시, 도발은 받음 (돌진 충돌로 인한 자기 기절은 예외)
     - 거점으로 진격하다 반경 8타일 안에 플레이어가 오면 추격, 10타일 밖으로 벗어나면 놓침
       대상 선택: 1순위 도발(추후 구현), 2순위 가장 가까운 플레이어
@@ -1308,9 +1340,10 @@ class IronCrusher(SquareBody, Monster):
         거점 충돌: 거점 피해 20 + 3초 기절 (장갑판은 안 깨짐)
         맵 경계 충돌: 1.5초 기절 (장갑판은 안 깨짐)
       반경 8타일 안에 플레이어가 없고 거점이 6rng(가장자리끼리) 안이면 거점으로 돌진
-    - 장갑판(BossPart): 정면 누적 피해(def 적용 전) 30마다 1장 파괴 (솔로 20)
+    - 장갑판(BossPart): 정면 누적 피해(def 적용 전) 10 × A마다 1장 파괴 (솔로 7 × A, × 인원 수)
     - 광폭화(장갑판 0장): 전 방향 def 0, 돌진 쿨 3초, 예고 1초, spd 2, 구조물 충돌 기절 2초
-    - 솔로 모드: 예고 2초(광폭화 1.5초), 장갑판 파괴 누적 피해 20
+    - 솔로 모드: 예고 2초(광폭화 1.5초), 장갑판 파괴 누적 피해 7 × A
+    - HP = 80 × A × 인원 수 (후면 def 0 기준 기본 공격 80대)
     """
 
     KIND = P.MK_BOSS_IRON
@@ -1318,13 +1351,14 @@ class IronCrusher(SquareBody, Monster):
     HALF = 1.0  # 2x2 타일 (임시값)
     RADIUS = 1.0
     HEAVY = True
-    # 임시값. defense는 정면 장갑판 3장 기준이고 실제 방어력은 방향별로 계산
-    STATS = Stats(hp=100, atk=3, aspd=1, defense=20, spd=1.5, rng=1)
+    STATS = Stats(atk=3, aspd=1, spd=1.5, rng=1)  # 임시값
     IMMUNE = frozenset({"slow", "knockback", "stun"})  # 저지 불가(부분) - 도발은 받음
-    # ---- 특수 수치 (임시값) ----
-    FRONT_DEF = {3: 20, 2: 14, 1: 8, 0: 0}  # 남은 장갑판 수 -> 정면 def
-    SIDE_DEF = 5
-    REAR_DEF = 0
+    # self.defense는 정면 장갑판 3장 기준이고 실제 방어력은 방향별로 계산 (zone_defense)
+    DEF_RATIO, HITS, BOSS, GIVES_GOLD = 0.7, 80, True, False  # HITS = 후면(def 0) 기준 타수
+    # ---- 특수 수치 (임시값, 방어력은 A에 대한 비율) ----
+    FRONT_DEF_RATIO = {3: 0.7, 2: 0.6, 1: 0.4, 0: 0.0}  # 남은 장갑판 수 -> 정면 def / A
+    SIDE_DEF_RATIO = 0.3
+    REAR_DEF_RATIO = 0.0
     FRONT_HALF_ARC = 45  # 정면: 바라보는 방향 기준 좌우 45도
     REAR_HALF_ARC = 45  # 후면: 등 뒤 기준 좌우 45도
     DETECT_RANGE = 8  # 플레이어 감지 반경(타일)
@@ -1343,7 +1377,7 @@ class IronCrusher(SquareBody, Monster):
     EDGE_STUN = 1.5  # 맵 경계 충돌 기절(초)
     BASE_ATK = 20  # 거점 충돌 피해
     ARMOR_PLATES = 3
-    ARMOR_BREAK_ATK = 30  # 정면 누적 피해(def 적용 전) 이만큼이면 장갑판 1장 파괴
+    ARMOR_BREAK_HITS = 10  # 정면 누적 피해(def 적용 전) 10 × A면 장갑판 1장 파괴 (기본 공격 10대)
     # 광폭화
     RAGE_CD = 3.0
     RAGE_WARN = 1.0
@@ -1352,12 +1386,13 @@ class IronCrusher(SquareBody, Monster):
     # 솔로 모드
     SOLO_WARN = 2.0
     SOLO_RAGE_WARN = 1.5
-    SOLO_ARMOR_BREAK_ATK = 20
+    SOLO_ARMOR_BREAK_HITS = 7
 
     def __init__(self, field, mid, pos):
         super().__init__(field, mid, pos)
         self.solo = _is_solo(field)
-        brk = self.SOLO_ARMOR_BREAK_ATK if self.solo else self.ARMOR_BREAK_ATK
+        hits = self.SOLO_ARMOR_BREAK_HITS if self.solo else self.ARMOR_BREAK_HITS
+        brk = hits * self.wave_a * self.hp_mul()  # 인원이 많으면 HP처럼 같이 늘림
         # 장갑판: 내구도 = 장갑판이 깨지는 정면 누적 피해. 깨지면 복구되지 않음(무력화 시간 무한)
         self.plates = [BossPart(f"장갑판{i + 1}", (0, 0), (0, 0), 0, brk) for i in range(self.ARMOR_PLATES)]
         to_base = field.base.center - self.pos
@@ -1371,6 +1406,10 @@ class IronCrusher(SquareBody, Monster):
         self.charge_dir = Vec(self.facing)
         self.charge_travel = 0.0
         self.charge_cd_t = 0.0
+
+    def base_hp(self):
+        """후면(def 0) 기준: HP = HITS × A"""
+        return self.HITS * self.wave_a
 
     # ---------- 상태 ----------
     def plates_left(self):
@@ -1395,15 +1434,16 @@ class IronCrusher(SquareBody, Monster):
         """피해가 날아온 위치 -> (방향, def)"""
         if self.stun_t > 0:
             return "weak", 0  # 기절 중에는 전 방향 def 0
-        side = 0 if self.enraged() else self.SIDE_DEF
+        a_ = self.wave_a
+        side = 0 if self.enraged() else self.SIDE_DEF_RATIO * a_
         v = (Vec(src_pos) - self.pos) if src_pos is not None else Vec()
         if not v.length_squared():
             return "side", side
         a = abs(self.facing.angle_to(v))
         if a <= self.FRONT_HALF_ARC:
-            return "front", self.FRONT_DEF[self.plates_left()]
+            return "front", self.FRONT_DEF_RATIO[self.plates_left()] * a_
         if a >= 180 - self.REAR_HALF_ARC:
-            return "rear", self.REAR_DEF
+            return "rear", self.REAR_DEF_RATIO * a_
         return "side", side
 
     def take_damage(self, atk, src_pos=None):
@@ -1600,7 +1640,7 @@ class IronCrusher(SquareBody, Monster):
         return [_lane_row(self.id, self.pos, end, self.HALF * 2, style)]
 
     def boss_info(self):
-        return {"id": self.id, "kind": self.KIND, "max_hp": self.STATS.hp,
+        return {"id": self.id, "kind": self.KIND, "max_hp": round(self.max_hp, 2),
                 "plates": self.plates_left(), "plates_max": self.ARMOR_PLATES}  # fmt: skip
 
 

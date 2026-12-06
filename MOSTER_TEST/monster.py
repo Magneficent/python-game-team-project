@@ -267,6 +267,7 @@ class MeleeBaseBasic(Monster):
     RADIUS_TILES = 0.35
     # ---- 스탯 ----
     STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=1, rng=1)
+    IMMUNE = frozenset({"taunt"})   # 거점 공격 몬스터는 도발 무시
 
 
 class Armored(Monster):
@@ -286,7 +287,7 @@ class Transport(Monster):
     RADIUS_TILES = 0.45
     # ---- 스탯 ----
     STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=5, rng=1)
-    IMMUNE = frozenset({"taunt"})
+    IMMUNE = frozenset({"taunt"})   # 거점 공격 몬스터는 도발 무시
     # ---- 특수 수치 ----
     ARRIVAL_ATK = 10             # 거점/구조물 도달 시 큰 피해
     SPAWN_TYPE = MeleeBaseBasic  # 스폰하는 몬스터
@@ -324,6 +325,7 @@ class RangedBaseBasic(Monster):
     RADIUS_TILES = 0.35
     # ---- 스탯 ----
     STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=1, rng=5)
+    IMMUNE = frozenset({"taunt"})   # 거점 공격 몬스터는 도발 무시
 
 
 class Artillery(Monster):
@@ -333,6 +335,7 @@ class Artillery(Monster):
     RADIUS_TILES = 0.35
     # ---- 스탯 ----
     STATS = Stats(hp=1, atk=1, aspd=1, defense=1, spd=1, rng=8)
+    IMMUNE = frozenset({"taunt"})   # 거점 공격 몬스터는 도발 무시
     # ---- 특수 수치 ----
     BLAST_RADIUS = 2             # 범위 피해 반경(타일)
 
@@ -352,6 +355,7 @@ class Sniper(Monster):
     RADIUS_TILES = 0.35
     # ---- 스탯 ----
     STATS = Stats(hp=1, atk=8, aspd=1, defense=1, spd=1, rng=12)
+    IMMUNE = frozenset({"taunt"})   # 거점 공격 몬스터는 도발 무시
 
     def attack(self):
         self.game.sniper_shot(self.pos, self.target_point(), self.atk)
