@@ -36,11 +36,17 @@ python run.py --server   # 서버만
 run.py          서버·클라 한 번에 실행 (exe 시작 파일)
 release/        PythonGame.exe
 common/
-  protocol.py   서버·클라 공용 규약: 포트, 메시지 type, 에러 코드, send_msg/recv_msg
-server/         (pygame 없이 표준 라이브러리만)
+  config.py     게임 수치 모음 (맵, 캐릭터, 무기, 스킬, 라운드, 보상, 시야) - 밸런스는 여기서
+  protocol.py   서버·클라 공용 규약: 포트, 메시지 type, 에러 코드, 몬스터 종류, send_msg/recv_msg
+  augment_roll.py  증강 카드 뽑기·다시 뽑기
+  data/         상점·무기·증강·성장 수치 (JSON)
+server/         (pygame 없이 표준 라이브러리만) - 「PEW PEW 직접 만들기 가이드」 코드로 채움
   server.py     네트워크: 접속 받기, 메시지 받기 -> handle() -> game, 30Hz 게임 루프
-  game.py       게임 규칙: Player, Game, 단계(lobby/prepare/battle/shop), on_*() 처리 함수
-  monsters.py   몬스터 AI, 흐름장 길찾기
+  game.py       게임 규칙: Player, Game, 단계(lobby/prepare/battle/shop/extract), on_*() 처리 함수
+  battlefield.py 전장: 총알·지뢰·수류탄·건축물·돌, 충돌 판정
+  monsters.py   몬스터 13종 + 보스 3종 AI, 흐름장 길찾기
+  geom.py       좌표 도구 (Vec, Box, clamp)
+tests/          서버 시험 (python -m unittest tests.test_game), 4인 자동 플레이 (python -m tests.simulate 4)
 client/
   main.py       App: pygame 창, 메인 루프, 씬 전환
   network.py    서버 연결, 받기 스레드 + 큐
@@ -49,6 +55,13 @@ client/
   ui.py         버튼, 글자 출력
   settings.py   화면 크기, FPS, 색
   assets/       이미지, 사운드
+```
+
+## 서버 확인
+
+```bash
+python -m unittest tests.test_game   # 서버 시험 27개
+python -m tests.simulate 4           # 봇 4명이 5웨이브 + 헬기 탈출까지 자동 플레이
 ```
 
 ## 원칙

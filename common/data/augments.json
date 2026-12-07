@@ -1,0 +1,33 @@
+{
+  "_comment": "[4주차] 직업별 증강 5개 + 공통 3개 (4주차 회의록). class = 직업 ID 또는 common. effect_type으로 server/game.py의 효과를 찾고, params는 그 효과의 수치(임시값). 고른 증강은 다시 나오지 않음. [수정] 증강 등급(일반·고급·희귀·영웅)은 두지 않음 → 모든 카드가 같은 확률로 나옴",
+  "categories": {"skill":"기술", "stat":"스탯", "weapon":"무기"},
+  "choices": [
+    {"id":"grenade_rounds", "class":"assault", "name":"유탄", "category":"weapon", "description":"총알이 적에게 맞으면 작게 터져 주변 적에게도 피해를 줍니다.", "icon_path":"augment/icons/firepower.png", "effect_type":"grenade_rounds", "params":{"radius":1.2, "ratio":0.4}, "stat":"명중 시 폭발 (피해 40%)", "stackable":false},
+    {"id":"swap_power", "class":"assault", "name":"교체 사격", "category":"skill", "description":"무기를 바꾸면 5초 동안 총 피해가 2배가 됩니다.", "icon_path":"augment/icons/training.png", "effect_type":"swap_power", "params":{"duration":5, "mul":2.0}, "stat":"교체 후 5초 피해 ×2", "stackable":false},
+    {"id":"slow_rounds", "class":"assault", "name":"둔화탄", "category":"weapon", "description":"총알에 맞은 적이 잠시 느려집니다.", "icon_path":"augment/icons/strider.png", "effect_type":"slow_rounds", "params":{"mul":0.6, "duration":1.5}, "stat":"맞은 적 1.5초 40% 감속", "stackable":false},
+    {"id":"lifesteal", "class":"assault", "name":"흡혈", "category":"stat", "description":"총알로 준 피해의 일부만큼 체력을 회복합니다.", "icon_path":"augment/icons/first_aid.png", "effect_type":"lifesteal", "params":{"ratio":0.08}, "stat":"준 피해의 8% 회복", "stackable":false},
+    {"id":"akimbo", "class":"assault", "name":"아킴보", "category":"weapon", "description":"들고 있는 총을 하나 더 들어 두 발씩 쏩니다. 25초마다 10초 동안 자동으로 켜집니다.", "icon_path":"augment/icons/training.png", "effect_type":"akimbo", "params":{"duration":10, "cooldown":25, "spread":0.25}, "stat":"10초 동안 2연발", "stackable":false},
+
+    {"id":"guard_ally", "class":"tank", "name":"수호 방패", "category":"skill", "description":"10초마다 근처에서 가장 많이 다친 팀원에게 방패를 줘 받는 피해를 줄입니다.", "icon_path":"augment/icons/iron_skin.png", "effect_type":"guard_ally", "params":{"interval":10, "duration":5, "reduction":0.3, "range":6.0}, "stat":"5초 동안 받는 피해 -30%", "stackable":false},
+    {"id":"hp_power", "class":"tank", "name":"강철 의지", "category":"stat", "description":"남은 체력 비율만큼 공격력이 올라갑니다.", "icon_path":"augment/icons/survivor.png", "effect_type":"hp_power", "params":{"max_bonus":0.5}, "stat":"공격력 최대 +50%", "stackable":false},
+    {"id":"invincible", "class":"tank", "name":"불굴", "category":"skill", "description":"체력이 30% 아래로 떨어지면 2초 동안 무적이 됩니다.", "icon_path":"augment/icons/iron_skin.png", "effect_type":"invincible", "params":{"threshold":0.3, "duration":2, "cooldown":25}, "stat":"2초 무적 (25초마다)", "stackable":false},
+    {"id":"taunt_all", "class":"tank", "name":"전장 도발", "category":"skill", "description":"도발이 맵 전체에 닿습니다. 거점 공격형 몬스터와 보스는 제외됩니다.", "icon_path":"augment/icons/survivor.png", "effect_type":"taunt_all", "params":{}, "stat":"도발 범위 맵 전체", "stackable":false},
+    {"id":"thorns", "class":"tank", "name":"가시 갑옷", "category":"stat", "description":"받은 피해의 일부를 가까이 있는 적에게 돌려줍니다.", "icon_path":"augment/icons/iron_skin.png", "effect_type":"thorns", "params":{"ratio":0.1, "range":2.5}, "stat":"받은 피해 10% 반사", "stackable":false},
+
+    {"id":"charge_shot", "class":"scout", "name":"차지샷", "category":"weapon", "description":"마우스를 누르고 있다가 떼면 쏩니다. 충분히 모으면 강한 탄이 적 2마리를 관통합니다.", "icon_path":"augment/icons/firepower.png", "effect_type":"charge_shot", "params":{"mul":2.5, "pierce":2}, "stat":"차지 피해 ×2.5, 2마리 관통", "stackable":false},
+    {"id":"dodge", "class":"scout", "name":"회피", "category":"stat", "description":"일정 확률로 공격을 무시합니다.", "icon_path":"augment/icons/strider.png", "effect_type":"dodge", "params":{"chance":0.15}, "stat":"15% 확률 피해 무시", "stackable":false},
+    {"id":"stealth", "class":"scout", "name":"은신", "category":"skill", "description":"체력이 50% 아래일 때 맞으면 2초 동안 몬스터의 목표에서 빠집니다.", "icon_path":"augment/icons/strider.png", "effect_type":"stealth", "params":{"threshold":0.5, "duration":2, "cooldown":15}, "stat":"2초 은신 (15초마다)", "stackable":false},
+    {"id":"mark", "class":"scout", "name":"집중 공격", "category":"skill", "description":"내가 맞힌 적은 잠시 동안 아군에게 2배 피해를 받습니다.", "icon_path":"augment/icons/firepower.png", "effect_type":"mark", "params":{"duration":4, "mul":2.0}, "stat":"표시한 적 아군 피해 ×2", "stackable":false},
+    {"id":"knockback", "class":"scout", "name":"넉백탄", "category":"weapon", "description":"총알에 맞은 적이 뒤로 밀려납니다.", "icon_path":"augment/icons/training.png", "effect_type":"knockback", "params":{"distance":0.6}, "stat":"맞은 적 0.6칸 밀기", "stackable":false},
+
+    {"id":"more_builds", "class":"engineer", "name":"건축 확장", "category":"skill", "description":"포탑·울타리·지뢰를 지을 수 있습니다. R키로 지을 건축물을 바꿉니다.", "icon_path":"augment/icons/survivor.png", "effect_type":"more_builds", "params":{}, "stat":"건축물 3종 추가", "stackable":false},
+    {"id":"detonate", "class":"engineer", "name":"자폭 장치", "category":"weapon", "description":"내가 지은 건축물이 부서지면 그 자리에서 터져 주변 적에게 피해를 줍니다.", "icon_path":"augment/icons/firepower.png", "effect_type":"detonate", "params":{"radius":2.0, "damage":50}, "stat":"파괴 시 폭발 피해 50", "stackable":false},
+    {"id":"repair_drone", "class":"engineer", "name":"수리 드론", "category":"skill", "description":"내 주변의 다친 건축물을 천천히 자동으로 고칩니다.", "icon_path":"augment/icons/first_aid.png", "effect_type":"repair_drone", "params":{"range":5.0, "rate":4}, "stat":"반경 5칸 초당 4 수리", "stackable":false},
+    {"id":"base_blast", "class":"engineer", "name":"거점 방출", "category":"weapon", "description":"거점 근처에 적이 몰리면 거점 체력을 조금 써서 주변 적에게 피해를 줍니다.", "icon_path":"augment/icons/firepower.png", "effect_type":"base_blast", "params":{"interval":15, "cost":40, "radius":4.0, "damage":60, "min_monsters":3}, "stat":"거점 체력 40 → 주변 피해 60", "stackable":false},
+    {"id":"base_guard", "class":"engineer", "name":"거점 보호막", "category":"stat", "description":"거점 체력이 30% 아래로 떨어지면 3초 동안 거점이 피해를 받지 않습니다.", "icon_path":"augment/icons/iron_skin.png", "effect_type":"base_guard", "params":{"threshold":0.3, "duration":3, "cooldown":60}, "stat":"거점 3초 무적", "stackable":false},
+
+    {"id":"delay_triple", "class":"common", "name":"인내", "category":"skill", "description":"이번에는 효과가 없지만, 다음 증강 시간에 증강을 3번 고릅니다.", "icon_path":"augment/icons/training.png", "effect_type":"delay_triple", "params":{"count":3}, "stat":"다음 증강 3번", "stackable":false},
+    {"id":"extra_life", "class":"common", "name":"부활", "category":"stat", "description":"쓰러지면 5초 뒤 한 번 다시 일어납니다.", "icon_path":"augment/icons/survivor.png", "effect_type":"extra_life", "params":{"count":1}, "stat":"부활 1번", "stackable":false},
+    {"id":"gold_rush", "class":"common", "name":"골드 러시", "category":"stat", "description":"경험치를 받지 않는 대신 몬스터 처치 골드를 2배로 받습니다.", "icon_path":"augment/icons/strider.png", "effect_type":"gold_rush", "params":{"mul":2}, "stat":"경험치 X · 골드 ×2", "stackable":false}
+  ]
+}
