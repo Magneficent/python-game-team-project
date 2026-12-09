@@ -297,10 +297,10 @@ class Architect:
    def take_damage(player, damage):
         """건축가의 데미지를 계산한다."""
         new_health = player["player_health"] - damage
-        player["player_health"] = new_health
+        player["player_health"] = max(0, min(ARCHITECT_MAX_HP, new_health))
         return player["player_health"]
-   
-   def move_architect(player, keys, dt, WIDTH, HEIGHT):
+
+   def move_architect(player, keys, dt, width, height):
         """WASD 이동, 대각선 속도 보정, 화면 경계 제한."""
         move_x = int(keys[pygame.K_d]) - int(keys[pygame.K_a])
         move_y = int(keys[pygame.K_s]) - int(keys[pygame.K_w])
@@ -316,10 +316,10 @@ class Architect:
 
         radius = player["player_radius"]
         player["player_x"] = max(
-            radius, min(WIDTH - radius, player["player_x"])
+            radius, min(width - radius, player["player_x"])
         )
         player["player_y"] = max(
-            radius, min(HEIGHT - radius, player["player_y"])
+            radius, min(height - radius, player["player_y"])
         )
    
    def architect_material_crash(player, material):
