@@ -86,7 +86,7 @@ TAUNT_DURATION = 3.0
 TAUNT_COOLDOWN = 8.0
 TAUNT_RADIUS = 250
 
-#AI사용 66까지
+#AI사용 139까지
 def create_tanker(start_x, start_y):
     """탱커 플레이어 정보를 만든다."""
     return {
@@ -138,7 +138,7 @@ def use_tanker_taunt(player, enemies, current_time):
             enemy["y"] - player["y"]
         )
         if distance < TAUNT_RADIUS:
-            #AI사용(81까지)
+            #AI사용(153까지)
             enemy["target"] = player
             enemy["taunted_until"] = current_time + TAUNT_DURATION
 
