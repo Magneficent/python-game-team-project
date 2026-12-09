@@ -151,3 +151,52 @@ def enemy_is_taunted(enemy, current_time):
         enemy.get("taunted_until", 0) > current_time
         and enemy.get("target") is not None
     )
+
+# 공격가 기본 능력치
+ATTACKER_HITBOX = 36
+ATTACKER_SPEED = 200
+ATTACKER_MAX_HP = 100
+
+class Attacker:
+   def create_attacker(WIDTH, HEIGHT):
+        """공격가 플레이어 정보를 만든다."""
+        return {
+            "job": "attacker",
+            "player_x": WIDTH // 2,
+            "player_y": HEIGHT - 100,
+            "player_radius": ATTACKER_HITBOX // 2,
+            "player_health": ATTACKER_MAX_HP,
+    }
+
+   def take_heal(player, heal):
+        """공격가의 체력을 증가시킨다."""
+        new_health = player["player_health"] + heal
+        return max(0, min(ATTACKER_MAX_HP, new_health))
+   
+   def take_damage(player, damage):
+        """공격가의 데미지를 계산한다."""
+        new_health = player["player_health"] - damage
+        return max(0, min(ATTACKER_MAX_HP, new_health))
+   
+   def move_attacker(player, keys, dt, WIDTH, HEIGHT):
+        """WASD 이동, 대각선 속도 보정, 화면 경계 제한."""
+        move_x = int(keys[pygame.K_d]) - int(keys[pygame.K_a])
+        move_y = int(keys[pygame.K_s]) - int(keys[pygame.K_w])
+
+        move_length = math.hypot(move_x, move_y)
+
+        if move_length > 0:
+            move_x /= move_length
+            move_y /= move_length
+
+        player["player_x"] += move_x * ATTACKER_SPEED * dt
+        player["player_y"] += move_y * ATTACKER_SPEED * dt
+
+        radius = player["player_radius"]
+        player["player_x"] = max(
+            radius, min(WIDTH - radius, player["player_x"])
+        )
+        player["player_y"] = max(
+            radius, min(HEIGHT - radius, player["player_y"])
+        )
+   
