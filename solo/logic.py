@@ -156,6 +156,8 @@ def enemy_is_taunted(enemy, current_time):
 ATTACKER_HITBOX = 36
 ATTACKER_SPEED = 200
 ATTACKER_MAX_HP = 100
+ATTACKER_GUN1 = 
+ATTACKER_GUN2 = 
 
 class Attacker:
    def create_attacker(WIDTH, HEIGHT):
@@ -166,17 +168,35 @@ class Attacker:
             "player_y": HEIGHT - 100,
             "player_radius": ATTACKER_HITBOX // 2,
             "player_health": ATTACKER_MAX_HP,
+            "current_gun": ATTACKER_GUN1,
+            "gun1": ATTACKER_GUN1,
+            "gun2": ATTACKER_GUN2,
     }
+
+   def attacker_crash(player, enemy):
+    """공격가와 적의 충돌 여부를 확인한다."""
+
+    dx = player["player_x"] - enemy["x"]
+    dy = player["player_y"] - enemy["y"]
+
+    distance = math.hypot(dx, dy)
+
+    if distance <= player["player_radius"] + enemy["radius"]:
+        return True
+
+    return False
 
    def take_heal(player, heal):
         """공격가의 체력을 증가시킨다."""
         new_health = player["player_health"] + heal
-        return max(0, min(ATTACKER_MAX_HP, new_health))
-   
+        player["player_health"] = max(0, min(ATTACKER_MAX_HP, new_health))
+        return player["player_health"]
+
    def take_damage(player, damage):
         """공격가의 데미지를 계산한다."""
         new_health = player["player_health"] - damage
-        return max(0, min(ATTACKER_MAX_HP, new_health))
+        player["player_health"] = new_health
+        return player["player_health"]
    
    def move_attacker(player, keys, dt, WIDTH, HEIGHT):
         """WASD 이동, 대각선 속도 보정, 화면 경계 제한."""
@@ -199,4 +219,106 @@ class Attacker:
         player["player_y"] = max(
             radius, min(HEIGHT - radius, player["player_y"])
         )
+
+   def skill_attacker(player, keys):
+        """공격가가 무기을 변경합니다."""
+        
+        if int(keys[pygame.K_1]) == 1:
+             player["current_gun"] = "gun1"
+        if int(keys[pygame.K_2]) == 1:
+             player["current_gun"] = "gun2"
+
+        return player["current_gun"]
+
+# 건축가 기본 능력치
+ARCHITECT_HITBOX = 36
+ARCHITECT_SPEED = 200
+ARCHITECT_MAX_HP = 100
+
+# 건축 재료
+MATERIALS = "rock"
+
+#건축물
+WALL_WIDTH = 80
+WALL_HEIGHT = 40
+WALL_HP = 100
+
+class Architect:
+   def create_architect(WIDTH, HEIGHT):
+        """건축가 플레이어 정보를 만든다."""
+        return {
+            "job": "architect",
+            "player_x": WIDTH // 2,
+            "player_y": HEIGHT - 100,
+            "player_radius": ARCHITECT_HITBOX // 2,
+            "player_health": ARCHITECT_MAX_HP,
+            "materials": MATERIALS,
+            
+    }
+   def create_wall(player):
+        """건축가가 만든 벽의 정보"""
+        return {
+            "wall_x": player["player_x"] - WALL_WIDTH // 2,
+            "wall_y": player["player_y"] - WALL_HEIGHT // 2,
+            "wall_width": WALL_WIDTH,
+            "wall_height": WALL_HEIGHT, 
+            "wall_hp": WALL_HP  
+        }
+
+   def architect_crash(player, enemy):
+       """건축가와 적의 충돌 여부를 확인한다."""
    
+       dx = player["player_x"] - enemy["x"]
+       dy = player["player_y"] - enemy["y"]
+   
+       distance = math.hypot(dx, dy)
+   
+       if distance <= player["player_radius"] + enemy["radius"]:
+           return True
+   
+       return False
+
+   def take_heal(player, heal):
+        """건축가의 체력을 증가시킨다."""
+        new_health = player["player_health"] + heal
+        player["player_health"] = max(0, min(ARCHITECT_MAX_HP, new_health))
+        return player["player_health"]
+
+   def take_damage(player, damage):
+        """건축가의 데미지를 계산한다."""
+        new_health = player["player_health"] - damage
+        player["player_health"] = new_health
+        return player["player_health"]
+   
+   def move_architect(player, keys, dt, WIDTH, HEIGHT):
+        """WASD 이동, 대각선 속도 보정, 화면 경계 제한."""
+        move_x = int(keys[pygame.K_d]) - int(keys[pygame.K_a])
+        move_y = int(keys[pygame.K_s]) - int(keys[pygame.K_w])
+
+        move_length = math.hypot(move_x, move_y)
+
+        if move_length > 0:
+            move_x /= move_length
+            move_y /= move_length
+
+        player["player_x"] += move_x * ARCHITECT_SPEED * dt
+        player["player_y"] += move_y * ARCHITECT_SPEED * dt
+
+        radius = player["player_radius"]
+        player["player_x"] = max(
+            radius, min(WIDTH - radius, player["player_x"])
+        )
+        player["player_y"] = max(
+            radius, min(HEIGHT - radius, player["player_y"])
+        )
+
+   def take_materials(player, amount):
+        """건축가의 재료를 증가시킨다."""
+        player["materials"] += amount
+        return player["materials"]
+
+   def skill_architect(player, keys):
+        """건축가가 건물을 설치합니다."""
+        if int(keys[pygame.K_e]) == 1:
+            return True
+        return False
