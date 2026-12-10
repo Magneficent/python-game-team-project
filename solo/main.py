@@ -7,7 +7,7 @@ import os
 import sys
 from functools import lru_cache
 from io import BytesIO
-from math import atan2, ceil, cos, exp, isfinite, radians, sin
+from math import ceil, cos, exp, isfinite, radians, sin
 from pathlib import Path
 
 import pygame
@@ -945,10 +945,6 @@ class MapView:
         # 고정 장식과 배치 파일의 기물 및 이미지를 준비합니다.
         self.background = ui_image("game/map/field_floor", MAP_BOUNDS.size)
         self.props = []
-        self.obstacles = []
-        feet = pygame.Surface(S.PLAYER_FOOTPRINT_SIZE, pygame.SRCALPHA)
-        pygame.draw.ellipse(feet, S.WHITE, feet.get_rect())
-        self.player_footprint = pygame.mask.from_surface(feet)
         # 표시 크기에 포함된 항목을 차례로 처리합니다.
         for name, position, size, flip, angle in map_props():
             self.add_prop(name, position, size, flip, angle)
@@ -960,56 +956,11 @@ class MapView:
             return
         if flip:
             sprite = pygame.transform.flip(sprite, True, False)
-        collision = None
-        ground_start = S.SOLID_MAP_PROPS.get(name)
-        if ground_start is not None:
-            # 그리기용 이미지는 유지하고, 충돌용 복사본의 위쪽만 투명하게 지웁니다.
-            collision = sprite.copy()
-            width, height = collision.get_size()
-            top = round(height * ground_start)
-            collision.fill((0, 0, 0, 0), (0, 0, width, top))
         if angle:
             sprite = pygame.transform.rotate(sprite, angle)
-            if collision is not None:
-                collision = pygame.transform.rotate(collision, angle)
         rect = sprite.get_rect(center=position)
         if MAP_BOUNDS.contains(rect):
             self.props.append((sprite, rect))
-            if collision is not None:
-                self.obstacles.append((pygame.mask.from_surface(collision, 160), rect))
-
-    def blocks_player(self, position):
-        # 발 위치가 장애물의 바닥 부분에 닿는지 확인합니다.
-        x = round(position.x * TILE)
-        y = round(position.y * TILE) + PLAYER_FEET_Y
-        feet = pygame.Rect((0, 0), S.PLAYER_FOOTPRINT_SIZE)
-        feet.center = (x, y)
-        for mask, rect in self.obstacles:
-            # 사각형이 겹치는 장애물만 실제 픽셀 겹침을 확인합니다.
-            if not rect.colliderect(feet):
-                continue
-            # overlap()에는 월드 좌표 대신 장애물 왼쪽 위를 기준으로 한 발 위치를 넘깁니다.
-            offset = (feet.left - rect.left, feet.top - rect.top)
-            if mask.overlap(self.player_footprint, offset) is not None:
-                return True
-        return False
-
-    def move_player(self, position, movement):
-        # 픽셀 단위로 충돌을 확인하고 막힌 방향만 멈춥니다.
-        # 한 프레임에 멀리 움직여도 얇은 장애물을 건너뛰지 않도록 한 픽셀 이하로 나눕니다.
-        steps = max(1, ceil(max(abs(movement.x), abs(movement.y)) * TILE))
-        step = movement / steps
-        for _ in range(steps):
-            x = max(1, min(S.MAP_W - 1, position.x + step.x))
-            target = pygame.Vector2(x, position.y)
-            if not self.blocks_player(target):
-                position.x = x
-            y = max(1, min(S.MAP_H - 1, position.y + step.y))
-            # X 이동을 반영한 위치에서 Y만 확인하면 벽에 닿아도 옆으로 움직일 수 있습니다.
-            target.update(position.x, y)
-            if not self.blocks_player(target):
-                position.y = y
-
 
     # 좌표에 맞는 돌 이미지와 지도상의 표시 영역을 구합니다.
     def stone_sprite(self, x, y):
@@ -1141,18 +1092,12 @@ def draw_extraction_notice(surface, in_range, landed, *, center_x=640):
 
 #ai 시작
 @lru_cache(maxsize=80)
-def walk_frame(character, facing, phase):
-    # 원본 스프라이트 시트에서 방향과 걸음 단계에 해당하는 프레임을 꺼냅니다.
+def standing_frame(character):
+    # 단독 화면에서는 캐릭터의 첫 프레임을 표시합니다.
     sheet = load_png(f"game/characters/{character}_walk")
-    if sheet is None:
-        return None
-    cell = pygame.Rect(40 * phase, 44 * S.DRAW_ROWS[facing], 40, 44)
-    if sheet.get_rect().contains(cell):
-        frame = sheet.subsurface(cell)
-        if frame.get_bounding_rect().width:
-            return pygame.transform.scale(frame, (60, 66))
-    if phase:
-        return walk_frame(character, facing, 0)
+    cell = pygame.Rect(0, 0, 40, 44)
+    if sheet is not None and sheet.get_rect().contains(cell):
+        return pygame.transform.scale(sheet.subsurface(cell), (60, 66))
     return None
 #ai 끝
 
@@ -1184,12 +1129,10 @@ def gear_frame(character, weapon_sprite):
 
 
 #ai 시작
-def draw_player(surface, center, character, facing="down", phase=0, weapon=None, aim=None):
+def draw_player(surface, center, character, aim, weapon=None):
     # 원본 걷기 프레임, 그림자와 무기 스프라이트를 겹쳐 그립니다.
     x, y = center
     draw_image(surface, "game/characters/player_shadow", (x - 17, y + PLAYER_FEET_Y, 34, 12))
-    if aim is None:
-        aim = S.FACING_AIM[facing]
     direction = pygame.Vector2(aim)
     weapon_sprite = None
     if weapon:
@@ -1205,7 +1148,7 @@ def draw_player(surface, center, character, facing="down", phase=0, weapon=None,
     behind = direction.y < 0
     if behind:
         surface.blit(rotated, gear_rect)
-    frame = walk_frame(character, facing, phase)
+    frame = standing_frame(character)
     if frame is None:
         draw_image(surface, "game/characters/player_fallback", (x - 30, y - 33, 60, 66))
     else:
@@ -1319,19 +1262,8 @@ def preview_player_position(row):
 
 
 #ai 시작
-def update_aim(aim, pointer, position):
-    # 논리 화면의 포인터를 월드로 옮겨 마지막 유효 조준 벡터를 갱신합니다.
-    view = camera_view(position)
-    # 화면 좌표에 카메라 원점을 더해 월드 좌표로 맞춘 뒤 캐릭터 위치를 뺍니다.
-    delta = pygame.Vector2(pointer) + view.topleft - (round(position.x), round(position.y))
-    if delta.length_squared():
-        aim.update(delta.normalize())
-#ai 끝
-
-
-#ai 시작
 def draw_world(surface, state, my_id, field, *, helicopter_elapsed=0, merchant_elapsed=0,
-               walk_phase=0, merchant_hint=False, boarding_hint=False, stone_hint=None):
+               merchant_hint=False, boarding_hint=False, stone_hint=None):
     # 싱글 게임 상태를 픽셀 좌표로 옮겨 그립니다.
     players = state.get("players", ())
     own = None
@@ -1361,16 +1293,7 @@ def draw_world(surface, state, my_id, field, *, helicopter_elapsed=0, merchant_e
             continue
         center = world_to_screen(row[1], row[2], camera)
         aim = pygame.Vector2(cos(row[5]), sin(row[5]))
-        direction = "down"
-        if abs(aim.x) > abs(aim.y):
-            if aim.x < 0:
-                direction = "left"
-            else:
-                direction = "right"
-        elif aim.y < 0:
-            direction = "up"
-        draw_player(surface, center, row[7], facing=direction, phase=walk_phase,
-                    weapon=preview_weapon(row[11]), aim=aim)
+        draw_player(surface, center, row[7], aim, weapon=preview_weapon(row[11]))
         player_rects.append(pygame.Rect(center[0] - 40, center[1] - 36, 80, 72))
     if not feet_in_front:
         draw_helicopter(surface, view, helicopter_stage, helicopter_elapsed)
@@ -2074,10 +1997,6 @@ class MainMenuScene(MenuScene):
         spacing = layout["spacing"]
         # 버튼을 누를 때 호출할 함수를 연결합니다. 괄호 없이 넘겨야 클릭할 때 실행됩니다.
         self.buttons = [Button(base.move(0, 0),"게임 시작", self.start_single,skin="main_menu/button")]
-        #UI테스트용 구문
-        if S.ui_test:
-            self.buttons.append(Button(base.move(0, spacing * len(self.buttons)),"UI 테스트", self.start_ui_test,skin="main_menu/button"))
-        #UI테스트용 구문 끝
         self.buttons.append(Button(base.move(0, spacing * len(self.buttons)),"설정", app.settings_menu.show,skin="main_menu/button"))
         self.buttons.append(Button(base.move(0, spacing * len(self.buttons)),"게임 종료", app.quit,skin="main_menu/button"))
     #ai 끝
@@ -2105,10 +2024,6 @@ class MainMenuScene(MenuScene):
 
     def start_single(self):
         # 게임 시작 버튼을 누르면 캐릭터 선택 화면으로 페이드 전환합니다.
-        #UI테스트용 구문
-        # UI 테스트 모드에 사용할 값을 정합니다.
-        self.app.ui_test_mode = False
-        #UI테스트용 구문 끝
         #ai 시작
         if S.story:
             self.app.change_scene(IntroPauseScene, fade=True)
@@ -2116,14 +2031,6 @@ class MainMenuScene(MenuScene):
             self.app.change_scene(CharacterSelectScene, fade=True)
     #ai 끝
 
-    #UI테스트용 구문
-    def start_ui_test(self):
-        # UI 테스트용 화면으로 진입합니다.
-        if not S.ui_test:
-            return
-        self.app.ui_test_mode = True
-        self.app.change_scene(CharacterSelectScene, fade=True)
-    #UI테스트용 구문 끝
 
     def draw(self, surface):
         # surface에 원본 메인 메뉴 이미지와 버튼을 그립니다. 반환값은 없습니다.
@@ -2684,16 +2591,11 @@ class PreviewScene(Scene):
         self.heli_stage = "idle"
         self.heli_elapsed = 0.0
         self.boarded = False
-        #UI테스트용 구문
-        self.show_help = False
-        #UI테스트용 구문 끝
         #ai 시작
         self.round_number = app.selected_round
         self.result = None
         self.result_elapsed = 0
         #ai 끝
-        self.facing = 0.0
-        self.walk_phase = 0.0
         self.values = {
             "hp": self.profile["hp"], "max_hp": self.profile["hp"], "xp": 0,
             "required_xp": S.PREVIEW_REQUIRED_XP, "level": 1, "wave": 1,
@@ -2724,32 +2626,13 @@ class PreviewScene(Scene):
         self.phase = S.PHASE_SHOP
         self.shop.open_shop()
 
-    #UI테스트용 구문
-    def preview_augment(self):
-        # 빈 증강 선택 화면을 엽니다.
-        self.close_panels()
-        self.augment.open_augment_selection()
-    #UI테스트용 구문 끝
 
-    #UI테스트용 구문
-    def begin_landing(self):
-        # 현재 위치와 진행 상태를 유지한 채 착륙을 시작합니다.
-        if self.heli_stage != "idle" or self.result is not None:
-            return
-        self.heli_stage = "landing"
-        self.heli_elapsed = 0
-        play_sound("heli_approach")
-    #UI테스트용 구문 끝
 
     #ai 시작
     def has_ending(self):
         # 엔딩이 켜져 있고 미션에 성공했을 때만 라운드 번호를 확인합니다.
         if not S.ending_story or self.result is not True:
             return False
-        #UI테스트용 구문
-        if S.ui_test and self.app.ui_test_mode and self.round_number == 1:
-            return True
-        #UI테스트용 구문 끝
         return self.round_number == S.ROUND_COUNT
     #ai 끝
 
@@ -2768,60 +2651,7 @@ class PreviewScene(Scene):
         else:
             play_sound("mission_failure")
 
-    #UI테스트용 구문
-    def restart(self):
-        # 현재 설정은 유지하고 화면에 넣은 샘플 상태를 초기화합니다.
-        scene = PreviewScene(self.app)
-        scene.show_help = self.show_help
-        self.app.change_scene(scene)
-    #UI테스트용 구문 끝
 
-    #UI테스트용 구문
-    def test_key(self, key):
-        # UI 테스트에서만 예시 수치, 장면과 사운드를 바꿉니다.
-        if key == pygame.K_F1:
-            self.show_help = not self.show_help
-        elif key == pygame.K_BACKSPACE:
-            self.restart()
-        elif key == pygame.K_F2:
-            roles = list(S.CHARACTERS)
-            index = (roles.index(self.character) + 1) % len(roles)
-            self.app.selected_character = roles[index]
-            self.restart()
-        elif key == pygame.K_F11:
-            self.show_result(False)
-        elif key == pygame.K_F12:
-            self.show_result(True)
-        elif self.result is not None:
-            return False
-        elif key == pygame.K_h:
-            self.values["hp"] = max(1, self.values["hp"] - 10)
-        elif key == pygame.K_F3:
-            self.values["hp"] = self.values["max_hp"]
-        elif key == pygame.K_F4:
-            self.values["gold"] += 100
-        elif key == pygame.K_x:
-            self.values["xp"] = (self.values["xp"] + 25) % (S.PREVIEW_REQUIRED_XP + 1)
-            play_sound("level_up")
-        elif key == pygame.K_F5:
-            self.preview_shop()
-        elif key == pygame.K_F6:
-            self.preview_augment()
-        elif key == pygame.K_F7:
-            self.values["wave"] = self.values["wave"] % S.ROUND_COUNT + 1
-        elif key == pygame.K_F8:
-            self.elapsed += 45
-        elif key == pygame.K_F9:
-            self.begin_landing()
-        elif key == pygame.K_F10:
-            if "boss" in self.values:
-                del self.values["boss"]
-            else:
-                self.values["boss"] = S.PREVIEW_BOSS
-        else:
-            return False
-        return True
-    #UI테스트용 구문 끝
 
     def handle_event(self, event):
         # 열린 패널에 입력을 전달하고 미리보기용 키를 처리합니다.
@@ -2832,10 +2662,6 @@ class PreviewScene(Scene):
         if self.pause.modal.visible:
             self.pause.handle_event(event)
             return
-        #UI테스트용 구문
-        if S.ui_test and self.app.ui_test_mode and event.type == pygame.KEYDOWN and self.test_key(event.key):
-            return
-        #UI테스트용 구문 끝
         if self.result is not None:
             #ai 시작
             if self.has_ending():
@@ -2878,17 +2704,6 @@ class PreviewScene(Scene):
         blocked = (self.pause.modal.visible or self.app.settings_menu.modal.visible or
                    self.augment.modal.visible or self.shop.modal.visible)
         if not blocked and self.result is None:
-            if not self.boarded and pygame.key.get_focused():
-                keys = pygame.key.get_pressed()
-                direction = pygame.Vector2(keys[pygame.K_d] - keys[pygame.K_a],
-                                           keys[pygame.K_s] - keys[pygame.K_w])
-                if direction:
-                    direction.normalize_ip()
-                    previous = self.position.copy()
-                    self.field.move_player(self.position, direction * S.PREVIEW_CAMERA_SPEED * dt)
-                    if self.position != previous:
-                        self.walk_phase += dt
-                    self.facing = atan2(direction.y, direction.x)
             self.elapsed += dt
             self.heli_elapsed += dt
             if self.heli_stage == "landing" and self.heli_elapsed >= S.HELI_LANDING_TIME:
@@ -2910,7 +2725,7 @@ class PreviewScene(Scene):
     def draw(self, surface):
         # 예시 플레이어와 지도를 그리고 그 위에 HUD·패널을 표시합니다.
         player = [1, self.position.x, self.position.y, self.values["hp"],
-                  self.values["max_hp"], self.facing, 1, self.character, 0, 0,
+                  self.values["max_hp"], 0.0, 1, self.character, 0, 0,
                   self.profile["name"], self.profile["weapons"][0]]
         stone_hint = None
         if self.character == "engineer" and not self.boarded:
@@ -2925,7 +2740,7 @@ class PreviewScene(Scene):
             state["boarded"].append(1)
         near_shop = merchant_in_range(self.position * S.TILE_SIZE)
         draw_world(surface, state, 1, self.field, helicopter_elapsed=self.heli_elapsed,
-                   merchant_elapsed=self.elapsed, walk_phase=int(self.walk_phase * 10) % 5,
+                   merchant_elapsed=self.elapsed,
                    merchant_hint=near_shop, boarding_hint=self.heli_stage == "landed",
                    stone_hint=stone_hint)
         
@@ -2953,23 +2768,6 @@ class PreviewScene(Scene):
                 draw_text(surface, "Enter 또는 Esc · 라운드 선택", (banner.centerx, banner.bottom + layout["notice_gap"]),
                           layout["notice_size"], INK, center=True, bold=True)
             #ai 끝
-        #UI테스트용 구문
-        if S.ui_test and self.app.ui_test_mode:
-            layout = S.UI_LAYOUT["preview_help"]
-            draw_text(surface, "UI 테스트 · F1 단축키", layout["label_pos"], layout["label_size"], OLIVE, bold=True)
-        #UI테스트용 구문 끝
-        #UI테스트용 구문
-        if S.ui_test and self.app.ui_test_mode and self.show_help and not (self.shop.modal.visible or self.augment.modal.visible
-                                   or self.pause.modal.visible or self.app.settings_menu.modal.visible
-                                   or self.result is not None):
-            panel = pygame.Rect(S.PREVIEW_HELP_RECT)
-            draw_hud_panel(surface, panel)
-            layout = S.UI_LAYOUT["preview_help"]
-            text_x, text_y = layout["text_pos"]
-            for index, text in enumerate(S.PREVIEW_HELP_LABELS):
-                draw_text(surface, text, (panel.x + text_x, panel.y + text_y + index * layout["spacing"]),
-                          layout["text_size"], OLIVE)
-        #UI테스트용 구문 끝
 #ai 끝
 
 
@@ -2991,10 +2789,6 @@ class App:
         apply_sound_preferences(self.preferences)
         self.settings_menu = SettingsMenu(self)
         self.clock = pygame.time.Clock()
-        #UI테스트용 구문
-        # UI 테스트 모드에 사용할 값을 정합니다.
-        self.ui_test_mode = False
-        #UI테스트용 구문 끝
         self.running = True
         # 사용자가 확정한 직업 ID와 페이드가 끝난 후 표시할 씬 생성자
         self.selected_character = None

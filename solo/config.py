@@ -1,11 +1,6 @@
-#ai 시작
 # 단독 UI 미리보기의 설정값과 화면에 표시할 샘플 데이터입니다.
-#ai 끝
-
 from pathlib import Path
 
-# UI테스트 활성화 여부
-ui_test = True
 # 스토리 활성화 여부
 story = True
 # 엔딩 컷신 활성화 여부
@@ -107,10 +102,6 @@ ROUND_COUNT = 5
 PREVIEW_GOLD = 300
 PREVIEW_STONES = 6
 PREVIEW_REQUIRED_XP = 100
-#UI테스트용 구문
-PREVIEW_BOSS = ("테스트 보스", 1200, 1500)
-#UI테스트용 구문 끝
-PREVIEW_CAMERA_SPEED = 4
 PREVIEW_SPAWN = (27.1, 25)
 PREVIEW_STONE_CELLS = ((24, 26), (26, 27), (29, 25), (22, 25))
 
@@ -130,26 +121,11 @@ PREVIEW_WEAPON_SPRITES = {
     "rifle": "game/weapons/rifle.png",
 }
 
-# 예시 화면에서 쓸 좌표와 경고 색입니다.
-DRAW_ROWS = {"down": 0, "up": 1, "left": 2, "right": 3}
-FACING_AIM = {"down": (0, 1), "up": (0, -1), "left": (-1, 0), "right": (1, 0)}
 
 # 테스트 화면의 숫자와 안내 문구입니다.
 PREVIEW_STONE_GAIN = 3
 PREVIEW_STONE_RANGE = 1.6
 PREVIEW_CORE_HP = 800
-#UI테스트용 구문
-PREVIEW_HELP_LABELS = (
-    "F2 캐릭터 변경 · Backspace 초기화",
-    "H 체력 감소 · F3 회복",
-    "F4 골드 추가 · X 경험치 추가",
-    "F5 상점 · F6 증강",
-    "F7 웨이브 · F8 경과 시간",
-    "F9 헬기 · F10 보스 체력",
-    "F11 실패 · F12 성공",
-    "Esc 일시정지 · 설정",
-)
-#UI테스트용 구문 끝
 
 
 # 캐릭터 선택 카드의 이름, 역할과 설명입니다.
@@ -393,17 +369,6 @@ UI_LAYOUT = {
         "overlay_opacity": 170,
     },
 
-    #UI테스트용 구문
-    # UI 테스트용 안내 문구
-    "preview_help": {
-        "panel": [18, 54, 290, 286],
-        "label_pos": [28, 20],
-        "label_size": 16,
-        "text_pos": [16, 14],
-        "text_size": 15,
-        "spacing": 32,
-    },
-    #UI테스트용 구문 끝
 }
 
 # 기존 코드에서 사용하던 이름도 같은 값을 참조하도록 유지합니다.
@@ -413,9 +378,6 @@ SELECT_FRAME_INSET = UI_LAYOUT["character_select"]["frame_inset"]
 SELECT_BACK = tuple(UI_LAYOUT["character_select"]["back"])
 SELECT_START = tuple(UI_LAYOUT["character_select"]["start"])
 PREVIEW_RESULT_SIZE = tuple(UI_LAYOUT["result"]["banner_size"])
-#UI테스트용 구문
-PREVIEW_HELP_RECT = tuple(UI_LAYOUT["preview_help"]["panel"])
-#UI테스트용 구문 끝
 
 
 
@@ -841,15 +803,6 @@ MAP_PROPS = {
 
 
 
-# 각 이미지에서 충돌이 시작되는 높이의 비율입니다.
-PLAYER_FOOTPRINT_SIZE = (9, 5)
-SOLID_MAP_PROPS = {
-    "props/dry_tree": 0.74,
-    "props/dead_tree": 0.68,
-    "props/rock_large": 0.42,
-    "props/concrete_debris": 0.35,
-    "props/metal_scrap": 0.40,
-}
 
 
 
