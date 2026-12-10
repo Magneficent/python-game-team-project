@@ -266,6 +266,12 @@ class Architect:
             "wall_height": WALL_HEIGHT, 
             "wall_hp": WALL_HP  
         }
+   def wall_damage(wall, damage):
+        """건축가가 만든 벽의 체력을 감소시킨다."""
+        wall["wall_hp"] -= damage
+        if wall["wall_hp"] < 0:
+            wall["wall_hp"] = 0
+        return wall["wall_hp"]
 
    def create_material(player):
         """건축가가 만든 재료의 정보"""
@@ -346,6 +352,6 @@ class Architect:
    def skill_architect(player, keys):
         """건축가가 건물을 설치합니다."""
         if int(keys[pygame.K_e]) == 1 and player["materials"] >= 5:
-            Architect.create_wall(player)
+            wall=Architect.create_wall(player)
             player["materials"] -= 5
-        return player["materials"]
+        return player["materials"] and wall
