@@ -1104,10 +1104,13 @@ def draw_extraction_notice(surface, in_range, landed, *, center_x=640):
 
 #ai 시작
 @lru_cache(maxsize=80)
-def standing_frame(character):
+#[AI: Claude] 시작
+def standing_frame(character, row=0):
     # 단독 화면에서는 캐릭터의 첫 프레임을 표시합니다.
+    # row = 걷기 시트의 줄 (0 아래, 1 위, 2 왼쪽, 3 오른쪽), 한 칸은 40x44
     sheet = load_png(f"game/characters/{character}_walk")
-    cell = pygame.Rect(0, 0, 40, 44)
+    cell = pygame.Rect(0, row * 44, 40, 44)
+#[AI] 끝
     if sheet is not None and sheet.get_rect().contains(cell):
         return pygame.transform.scale(sheet.subsurface(cell), (60, 66))
     return None
@@ -1160,7 +1163,14 @@ def draw_player(surface, center, character, aim, weapon=None):
     behind = direction.y < 0
     if behind:
         surface.blit(rotated, gear_rect)
-    frame = standing_frame(character)
+    #[AI: Claude] 시작
+    # 마우스(조준) 방향을 바라봄: 가로가 더 크면 왼쪽/오른쪽, 세로가 더 크면 위/아래 줄
+    if abs(direction.x) >= abs(direction.y):
+        row = 3 if direction.x > 0 else 2
+    else:
+        row = 0 if direction.y > 0 else 1
+    frame = standing_frame(character, row)
+    #[AI] 끝
     if frame is None:
         draw_image(surface, "game/characters/player_fallback", (x - 30, y - 33, 60, 66))
     else:
@@ -1715,14 +1725,24 @@ class HUD:
                 inset = self.config["skill_icon_inset"]
                 icon_rect = rect.inflate(-inset, -inset).move(0, self.config["skill_icon_y"])
                 icon = basic_skill_icon(skill, icon_rect.size)
+                #[AI: Claude] 시작
+                # 기본 스킬 아이콘이 없으면(증강) 증강 카드 아이콘을 씀
+                if icon is None and skill in S.AUGMENT_ICONS:
+                    icon = ui_image(S.AUGMENT_ICONS[skill], icon_rect.size, "fit")
+                #[AI] 끝
                 if icon is not None:
                     if not active:
                         icon = icon.copy()
                         icon.set_alpha(125)
                     surface.blit(icon, icon.get_rect(center=icon_rect.center))
             # 맵과 HUD에서 이 경우에만 다음 처리를 진행합니다.
-            if index < 2:
-                key = ("Q", "E")[index]
+            #[AI: Claude] 시작
+            # 빈 칸은 앞 두 칸만 Q, E. 스킬이 있으면 그 스킬의 실제 키 (무기 교체 1/2, 증강 Q·C·3·우클릭)
+            key = ("Q", "E")[index] if index < 2 else None
+            if index < len(skills) and skills[index]:
+                key = S.SKILL_KEYS.get(skills[index][0], key)
+            if key:
+            #[AI] 끝
                 kx, ky = self.config["skill_key_pos"]
                 draw_text(surface, key, (rect.left + kx, rect.top + ky),
                           self.config["skill_key_size"], OLIVE, bold=True)
@@ -2396,7 +2416,9 @@ class ShopPanel:
         self.tabs = {}
         self.category = "ability"
         self.items = []
-        for category, label in (("ability", "능력"), ("weapon", "무기")):
+        #[AI: Claude] 시작
+        for category, label in (("ability", "능력"),):   # 무기 탭은 없앰
+        #[AI] 끝
             self.tabs[category] = Button(self.config["tabs"][category], label,
                                          self.set_category, skin="common/button", click_args=(category,))
 
@@ -2505,9 +2527,10 @@ class ShopPanel:
         draw_image(surface, "shop/merchant_portrait", portrait.inflate(-self.config["portrait_inset"][0], -self.config["portrait_inset"][1]), "fit")
         title_x, title_y = self.config["title_pos"]
         draw_text(surface, "상인", (rect.x + title_x, rect.y + title_y), self.config["title_size"], bold=True)
-        slot = pygame.Rect(self.config["slot"])
+        #[AI: Claude] 시작
+        # [수정] 안 쓰는 변수 slot, spacing 삭제 (칸 위치는 slot_rect가 계산)
         count = self.config["slot_count"]
-        spacing = self.config["spacing"]
+        #[AI] 끝
 
         #[AI: Claude] 시작
         # [수정] 목록·칸 위치는 visible_items·slot_rect로 (클릭 판정과 같은 계산)
@@ -2637,9 +2660,10 @@ class AugmentPanel:
         margin = self.config["divider_margin"]
         draw_image(surface, "common/divider",
                    (panel.left + margin, title.bottom + self.config["divider_gap"], panel.width - margin * 2, 2))
-        card = pygame.Rect(self.config["card"])
+        #[AI: Claude] 시작
+        # [수정] 안 쓰는 변수 card, spacing 삭제 (카드 위치는 card_rect가 계산)
         count = self.config["card_count"]
-        spacing = self.config["spacing"]
+        #[AI] 끝
 
         for index in range(count):
             #[AI: Claude] 시작
@@ -2701,6 +2725,10 @@ class PreviewScene(Scene):
         if self.character == "engineer":
             self.player["last_repair_time"] = -L.REPAIR_COOLTIME
         #[AI] 끝
+        #[AI: Claude] 시작
+        # 맵에 남은 돌 칸 목록: 건축가가 F로 주우면 빠지고 다시 생기지 않음
+        self.stones = list(S.PREVIEW_STONE_CELLS)
+        #[AI] 끝
         self.elapsed = 0.0
         self.phase = S.PHASE_PREPARE
         self.heli_stage = "idle"
@@ -2756,6 +2784,8 @@ class PreviewScene(Scene):
     #[AI: Claude] 시작
     def buy_item(self, item):
         if L.buy(self.values, item):
+            # 골드를 뺀 뒤 물건 효과 적용 (회복·최대 체력 → values, 이동속도 → player)
+            L.use_item(self.values, self.player, item)
             play_sound("purchase")
         else:
             play_sound("error")
@@ -2861,7 +2891,8 @@ class PreviewScene(Scene):
         #[AI: Claude] 시작
         # 정찰가 Q: 대쉬. 시간은 게임 시계 self.elapsed(초)를 씀
         elif event.key == pygame.K_q and self.character == "scout":
-            if L.scout_dash(self.player, self.elapsed, S.MAP_W, S.MAP_H):
+            # [수정] 벽 목록을 넘겨 벽 앞에서 멈추게 함
+            if L.scout_dash(self.player, self.elapsed, S.MAP_W, S.MAP_H, self.game.walls):
                 self.position.update(self.player["x"], self.player["y"])   # 화면·카메라 위치도 맞춤
                 play_sound("skill_cast")
             else:
@@ -2921,9 +2952,14 @@ class PreviewScene(Scene):
                 self.heli_elapsed = 0
                 play_sound("heli_board")
                 play_sound("heli_depart")
+            #[AI: Claude] 시작
+            # [수정] 돌 근처에서만 주움 (계산은 logic.pick_stone). 주운 돌은 맵에서 사라짐
             elif self.character == "engineer":
-                self.values["stones"] += S.PREVIEW_STONE_GAIN
-                play_sound("stone_pickup")
+                if L.pick_stone(self.values, self.stones, self.player["x"], self.player["y"]):
+                    play_sound("stone_pickup")
+                else:
+                    play_sound("error")          # 근처에 돌이 없음
+            #[AI] 끝
 
     def update(self, dt):
         # 카메라 이동, 패널과 헬기 애니메이션만 진행합니다.
@@ -2940,7 +2976,8 @@ class PreviewScene(Scene):
                 keys = pygame.key.get_pressed()
                 direction_x, direction_y = L.move_key_binding(keys)
                 # 이동·대각선 보정·맵 경계는 logic의 공용 함수가 처리
-                if L.move_player(self.player, direction_x, direction_y, dt, S.MAP_W, S.MAP_H):
+                # [수정] 벽 목록을 넘겨 벽을 통과하지 못하게 함
+                if L.move_player(self.player, direction_x, direction_y, dt, S.MAP_W, S.MAP_H, self.game.walls):
                     # 화면(카메라·그리기·상인 거리)은 self.position을 쓰므로 같은 값으로 맞춤
                     self.position.update(self.player["x"], self.player["y"])
             #[AI] 끝
@@ -3071,16 +3108,19 @@ class PreviewScene(Scene):
                   #[AI] 끝
         stone_hint = None
         if self.character == "engineer" and not self.boarded:
-            for cell in S.PREVIEW_STONE_CELLS:
-                if self.position.distance_to((cell[0] + .5, cell[1] + .5)) <= S.PREVIEW_STONE_RANGE:
-                    stone_hint = cell
-                    break
+            #[AI: Claude] 시작
+            # [수정] 줍기와 같은 계산(logic.nearest_stone)으로, 남은 돌만
+            stone_hint = L.nearest_stone(self.stones, self.player["x"], self.player["y"])
+            #[AI] 끝
         state = {"players": [player], "phase": self.phase, "helicopter_stage": self.heli_stage,
                  #[AI: Claude] 시작
                  # [수정] 거점 체력: 고정값 → 게임 진행의 실제 값
                  "core_hp": self.game.core_hp, "core_max_hp": S.CORE_HP,
                  #[AI] 끝
-                 "boarded": [], "stones": [(x, y, 1) for x, y in S.PREVIEW_STONE_CELLS]}
+                 #[AI: Claude] 시작
+                 # [수정] 주운 돌은 안 그림 (남은 돌 목록 self.stones)
+                 "boarded": [], "stones": [(x, y, 1) for x, y in self.stones]}
+                 #[AI] 끝
         #[AI: Claude] 시작
         # 지뢰: draw_world(draw_battle_objects)가 그리는 형식 (번호, x, y)
         state["mines"] = [(0, mine["x"], mine["y"]) for mine in self.game.mines]
@@ -3127,6 +3167,13 @@ class PreviewScene(Scene):
                 ready = self.elapsed - self.player["last_repair_time"] >= L.REPAIR_COOLTIME
             skills.append((skill, ready))
             #[AI] 끝
+        #[AI: Claude] 시작
+        # 액티브 증강도 고른 순서대로 스킬 칸에 (쿨타임이 남았으면 흐리게)
+        for name in self.augments:
+            if name in S.ACTIVE_AUGMENTS:
+                cooldown_key = S.ACTIVE_AUGMENTS[name]
+                skills.append((name, cooldown_key is None or self.player.get(cooldown_key, 0) <= 0))
+        #[AI] 끝
             
         self.hud.draw(surface, self.profile["name"], character_id=self.character, skill_slots=skills)
         self.shop.draw_shop_ui(surface)

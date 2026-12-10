@@ -118,8 +118,8 @@ CHARACTERS = {'assault': {'name': '공격가',
              'weapons': ['ar', 'shotgun'],
              'build_enable': False},
  'engineer': {'name': '건축가', 'hp': 85, 'skills': ['repair'], 'weapons': ['pistol'], 'build_enable': True},
- 'scout': {'name': '정찰가', 'hp': 95, 'skills': ['dash'], 'weapons': ['dmr'], 'build_enable': True},
- 'tanker': {'name': '탱커', 'hp': 220, 'skills': [], 'weapons': ['smg'], 'build_enable': True}}
+ 'scout': {'name': '정찰가', 'hp': 95, 'skills': ['dash'], 'weapons': ['dmr'], 'build_enable': False},
+ 'tanker': {'name': '탱커', 'hp': 220, 'skills': [], 'weapons': ['smg'], 'build_enable': False}}
 
 # 캐릭터 선택 카드의 이름, 역할과 설명입니다.
 CHARACTER_MENU = (
@@ -139,6 +139,15 @@ CHARACTER_MENU = (
 )
 CHARACTER_PREVIEW_SKILL = {"assault": "swap", "engineer": "repair", "scout": "dash", "tanker": "shield"}
 BASIC_SKILL_ICON_ORDER = ("grenade", "swap", "mine", "repair", "dash", "snipe", "shield", "taunt")
+#[AI: Claude] 시작
+# HUD 스킬 칸에 적을 키 (없는 스킬은 칸 순서대로 Q, E)
+SKILL_KEYS = {"swap": "1/2", "dash": "Q", "repair": "E",
+              "grenade": "Q", "master": "Q", "boom": "C", "chargeshot": "우클릭",
+              "invinc": "3", "doubleup": "3", "def_base": "3"}
+# 액티브 증강: 고르면 HUD 스킬 칸에 나옴. 값 = 쿨타임 키 (player에 저장, None이면 쿨타임 없음)
+ACTIVE_AUGMENTS = {"grenade": "grenade_cd", "master": "mine_cd", "boom": "boom_cd", "chargeshot": None,
+                   "invinc": "aug_cd", "doubleup": "aug_cd", "def_base": "aug_cd"}
+#[AI] 끝
 
 # =====================================================================
 # 9. 게임 진행 상태·라운드 - 단계(phase), 부채꼴 공격 상태 이름, 시작 골드
@@ -1012,7 +1021,7 @@ UI_LAYOUT = {
         "buy": [581, 539, 211, 44],
         "divider": [130, 461, 676, 2],
         "details_panel": [130, 470, 676, 135],
-        "tabs": {"ability": [257, 115, 120, 36], "weapon": [389, 115, 120, 36]},
+        "tabs": {"ability": [257, 115, 120, 36]},
         "background_inset": [48, 44],
         "portrait_inset": [24, 20],
         "title_pos": [32, 29],  # 상점 패널 왼쪽 위 기준

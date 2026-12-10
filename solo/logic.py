@@ -83,6 +83,9 @@ VISION_RADIUS = 3
 # 대쉬 설정
 dash_distance = 1.5
 dash_cooldown = 7
+#[AI: Claude] 시작
+DASH_STEP = 0.1   # 대쉬를 이 거리(칸)씩 나눠 움직이며 벽에 막히는지 확인
+#[AI] 끝
 
 
 #[AI: Claude] 시작
@@ -107,20 +110,24 @@ def create_scout(start_x, start_y):
         "current_gun" : dict(SCOUT_GUN),   # 복사본: 판마다 탄·재장전이 새로 시작
     }
 
-def scout_dash(player, current_time, WIDTH, HEIGHT):
+# [수정] walls를 받음: 벽을 뛰어넘지 않게 함 (없으면 벽 확인 안 함)
+def scout_dash(player, current_time, WIDTH, HEIGHT, walls=()):
     """정찰가가 마지막 이동 방향으로 대쉬한다."""
     if current_time - player["last_dash_time"] < dash_cooldown:
         return False
 #[AI] 끝
-    player["x"] += player["last_move_x"] * dash_distance
-    player["y"] += player["last_move_y"] * dash_distance
+    #[AI: Claude] 시작
+    # [수정] 한 번에 dash_distance만큼 옮기면 벽을 뛰어넘으므로
+    # DASH_STEP칸씩 나눠 움직이다가 벽에 막히면 그 앞에서 멈춤
+    steps = math.ceil(dash_distance / DASH_STEP)
+    step = dash_distance / steps
+    for _ in range(steps):
+        if not try_move(player, player["last_move_x"] * step, player["last_move_y"] * step,
+                        WIDTH, HEIGHT, walls):
+            break
+    #[AI] 끝
     #ai시작
     player["last_dash_time"] = current_time
-
-    #[AI: Claude] 시작
-    # [수정] move_player와 같은 맵 가두기 코드라 공용 함수로 바꿈
-    clamp_player_to_map(player, WIDTH, HEIGHT)
-    #[AI] 끝
 
     return True
 #ai끝
@@ -129,7 +136,6 @@ def scout_dash(player, current_time, WIDTH, HEIGHT):
 # 탱커 기본 능력치
 TANKER_SPEED = 4
 TANKER_MAX_HP = 200
-TANKER_DAMAGE_REDUCTION = 0.2
 TANKER_RADIUS = 0.35
 TANKER_GUN = make_gun("smg")
 
@@ -144,18 +150,17 @@ def create_tanker(start_x, start_y):
         "radius": TANKER_RADIUS,
         "max_health": TANKER_MAX_HP,
         "health": TANKER_MAX_HP,
-        "damage_reduction": TANKER_DAMAGE_REDUCTION,
         #[AI: Claude] 시작
         "current_gun": dict(TANKER_GUN),   # 복사본: 판마다 탄·재장전이 새로 시작
         #[AI] 끝
     }
 
-def tanker_take_damage(player, damage):
-    """탱커의 피해 감소를 적용한다."""
-    actual_damage = damage * (1 - player["damage_reduction"])
-    player["health"] = max(0, player["health"] - actual_damage)
-    return player["health"]
 #ai끝
+
+#[AI: Claude] 시작
+# [수정] 탱커 피해 감소 삭제: TANKER_DAMAGE_REDUCTION, "damage_reduction" 키, tanker_take_damage
+# 플레이어 피해는 Game.hurt_player가 처리해서 이 값과 함수는 쓰이지 않았음
+#[AI] 끝
 
 #[AI: Claude] 시작
 def is_crash(x1, y1, radius1, x2, y2, radius2):
@@ -222,8 +227,9 @@ class Assault:
 
         return player["current_gun"]
 
-SHOTGUN_AMMO = 3
-SHOTGUN_ANGLE = 15
+#[AI: Claude] 시작
+# [수정] 안 쓰는 상수 SHOTGUN_AMMO, SHOTGUN_ANGLE 삭제 (퍼짐 각도는 shotgun 함수의 (-10, 0, 10))
+#[AI] 끝
 
 def shotgun(gun, bullet):
     if(gun["name"] != "shotgun"):
@@ -299,21 +305,11 @@ class Engineer:
             "material_radius": 0.2
         }
 
-   def take_materials(player, material):
-        """건축가의 재료를 증가시킨다."""
-        if is_crash(player["x"], player["y"], player["radius"],
-                    material["material_x"], material["material_y"], material["material_radius"])==True:
-            player["materials"] += 1
-            return True
-        
-        return player["materials"] and False
-
-   def skill_engineer(player, keys):
-        """건축가가 건물을 설치합니다."""
-        if int(keys[pygame.K_e]) == 1 and player["materials"] >= 5:
-            wall=Engineer.create_wall(player)
-            player["materials"] -= 5
-        return player["materials"] and wall and False
+   #[AI: Claude] 시작
+   # [수정] take_materials·skill_engineer 삭제: 아무 데서도 부르지 않았고,
+   # skill_engineer는 E키를 안 누르면 UnboundLocalError가 나는 코드였음.
+   # 벽 짓기는 G키 build_wall(아래), 재료(돌)는 values["stones"]가 대신함
+   #[AI] 끝
 
    #[AI: Claude] 시작
    def repair_core(game, player, current_time):
@@ -337,11 +333,12 @@ def move_key_binding(keys):
 
 #[AI: Claude] 시작
 
-def move_player(player, direction_x, direction_y, dt, map_width, map_height):
+# [수정] walls(건축가 벽 목록, 각 .pos .hp)를 받아 벽을 통과하지 못하게 함 (없으면 벽 확인 안 함)
+def move_player(player, direction_x, direction_y, dt, map_width, map_height, walls=()):
     """방향과 시간(dt, 초)만큼 플레이어를 움직이고 맵 안에 가둔다.
 
     player에는 "x", "y", "radius", "speed" 키가 있어야 한다 (정찰가·탱커 딕셔너리 형식).
-    움직였으면 True, 가만히 있었으면 False를 돌려준다 (걷기 애니메이션 등에 사용).
+    움직이려 했으면 True, 아무 키도 안 눌렀으면 False를 돌려준다 (걷기 애니메이션 등에 사용).
     """
     # 방향 벡터의 길이: 한 방향이면 1, 대각선이면 약 1.414
     length = math.hypot(direction_x, direction_y)
@@ -361,11 +358,36 @@ def move_player(player, direction_x, direction_y, dt, map_width, map_height):
     # (상점·증강으로 이동속도가 바뀌어도 이 값만 바꾸면 됨)
     # [수정] 증강 doubleup처럼 잠깐 빨라지는 효과는 speed_mul(배율, 없으면 1)로 곱함
     speed = player["speed"] * player.get("speed_mul", 1)
-    player["x"] += direction_x * speed * dt
-    player["y"] += direction_y * speed * dt
+    # [수정] x와 y를 따로 움직임: 벽에 막힌 쪽만 멈추고 다른 쪽은 계속 가서 벽을 따라 미끄러짐
+    # (맵 가두기도 try_move 안에서 함)
+    try_move(player, direction_x * speed * dt, 0, map_width, map_height, walls)
+    try_move(player, 0, direction_y * speed * dt, map_width, map_height, walls)
+    return True
 
+
+def hits_wall(walls, x, y, radius):
+    """(x, y)에 있는 반지름 radius인 몸이 부서지지 않은 벽에 닿으면 True"""
+    for wall in walls:
+        if wall.hp > 0 and is_crash(x, y, radius, wall.pos.x, wall.pos.y, C.WALL_RADIUS):
+            return True
+    return False
+
+
+def try_move(player, move_x, move_y, map_width, map_height, walls=()):
+    """(move_x, move_y)만큼 옮겨 보고, 벽에 막히면 제자리로 되돌린다. 움직였으면 True.
+
+    원래부터 벽과 겹쳐 있었으면 막지 않음 (벽 안에 갇히지 않고 빠져나올 수 있게.
+    몬스터가 거점에 쓰는 shove_monster와 같은 규칙)
+    """
+    old_x, old_y = player["x"], player["y"]
+    player["x"] += move_x
+    player["y"] += move_y
     # 맵 밖으로 나가지 않게 가둠 (몸의 가장자리가 경계에 닿을 때까지만)
     clamp_player_to_map(player, map_width, map_height)
+    radius = player["radius"]
+    if hits_wall(walls, player["x"], player["y"], radius) and not hits_wall(walls, old_x, old_y, radius):
+        player["x"], player["y"] = old_x, old_y
+        return False
     return True
 
 def clamp_player_to_map(player, map_width, map_height):
@@ -701,7 +723,37 @@ def build_wall(game, values, x, y):
     pos = Vector2(int(x) + 0.5, int(y) + 0.5)
     if values["stones"] < C.WALL_COST or any(w.pos == pos for w in game.walls) or Mon.touching_core(game, pos, C.WALL_RADIUS):
         return False
+    # [수정] 플레이어 몸과 겹치는 칸에는 못 지음 (플레이어가 벽을 못 지나가게 되어서, 겹치면 벽 안에 끼임)
+    p = game.player_info
+    if is_crash(pos.x, pos.y, C.WALL_RADIUS, p["x"], p["y"], p["radius"]):
+        return False
     values["stones"] -= C.WALL_COST
     game.walls.append(Wall(pos))
+    return True
+#[AI] 끝
+
+
+#[AI: Claude] 시작
+# 건축가 F키: 돌 줍기. 돌은 맵에 정해진 자리(config PREVIEW_STONE_CELLS)에만 있고, 주우면 사라짐 (다시 안 생김)
+def nearest_stone(stones, x, y):
+    """(x, y)에서 주울 수 있는 거리(PREVIEW_STONE_RANGE) 안의 가장 가까운 돌 칸. 없으면 None"""
+    best = None
+    best_distance = C.PREVIEW_STONE_RANGE
+    for cell in stones:
+        # 돌 그림은 칸 가운데에 있으므로 칸 번호 + 0.5
+        distance = math.hypot(x - (cell[0] + 0.5), y - (cell[1] + 0.5))
+        if distance <= best_distance:
+            best = cell
+            best_distance = distance
+    return best
+
+
+def pick_stone(values, stones, x, y):
+    """가까운 돌이 있으면 돌 PREVIEW_STONE_GAIN개를 얻고 그 돌을 목록에서 뺀다. 주웠으면 True"""
+    cell = nearest_stone(stones, x, y)
+    if cell is None:
+        return False
+    values["stones"] += C.PREVIEW_STONE_GAIN
+    stones.remove(cell)
     return True
 #[AI] 끝
