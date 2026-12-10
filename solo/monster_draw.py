@@ -23,20 +23,20 @@ ART = { #종류 -> 몸 시트 이름 앞부분 (zombies 폴더 기준). 파일 =
     "breaker": "charger/charger",
     "transport": "transport/transport",
     "suicide": "bomber/bomber",
-#ai 시작
+#[AI: ChatGPT] 시작
 }
-#ai 끝
+#[AI] 끝
 SHADOW = {"tank": "zombie_shadow_large.png", "iron": "bosses/boss_shadow_2x2.png",
           "split": "bosses/boss_shadow_2x2.png", "nest": "bosses/boss_shadow_3x3.png"} #나머지는 zombie_shadow.png
-#ai 시작
+#[AI: ChatGPT] 시작
 ZOMBIE_COLOR = {"runner": (150, 190, 110), "chaser": (200, 120, 100), "tank": (120, 120, 140),
                 "breaker": (210, 160, 70), "transport": (160, 120, 200), "suicide": (230, 90, 60)}
-#ai 끝
+#[AI] 끝
 _FX = "effects/"
 _BFX = "bosses/effects/"
 _NS = "bosses/toxic_nest/"
 _CR = "bosses/iron_crusher/"
-#ai 시작
+#[AI: ChatGPT] 시작
 _cache = {}
 _cam = (0.0, 0.0) #지금 그리는 화면의 카메라 (타일)
 
@@ -53,7 +53,7 @@ def px(length):
 
 
 # ---------- 스프라이트 도우미 ----------
-#ai 끝
+#[AI] 끝
 def row(v):
     #방향 -> 시트 줄 (아래/위/왼쪽/오른쪽). UI draw_player처럼 더 큰 축 쪽으로
     if abs(v.x) > abs(v.y):
@@ -93,7 +93,7 @@ def span(path, t, duration):
     return t / duration * R.count(path)
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def blit_from_pivot(surf, img, pivot, v):
     #오른쪽을 향한 이미지의 왼쪽 가운데를 pivot에 두고 v 방향으로 돌려서 그림 (돌진 경로·산성 부채꼴)
     key = ("pad", id(img))
@@ -121,7 +121,7 @@ def strip(img, n):
 
 def flashing(m):
     return m.hit_t < 0.07
-#ai 끝
+#[AI] 끝
 
 
 def ticks_frame():
@@ -129,9 +129,9 @@ def ticks_frame():
     return pygame.time.get_ticks() / 1000 * ANIM_FPS
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 # ---------- 일반 몬스터 ----------
-#ai 끝
+#[AI] 끝
 def zombie_frame(m, base):
     #-> (시트 경로, 프레임 번호, 반복 여부)
     def sheet(motion):
@@ -151,24 +151,24 @@ def zombie_frame(m, base):
     return sheet("walk"), m.age * ANIM_FPS, True
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_zombie(surf, m):
-#ai 끝
+#[AI] 끝
     base = ART[m.kind]
     path, i, loop = zombie_frame(m, base)
-    #ai 시작
+    #[AI: ChatGPT] 시작
     at = scr(m.pos)
     if m.mode == "fuse": #폭발 범위
         pygame.draw.circle(surf, (230, 90, 60), at, px(m.d["fuse"]["radius"]), 1)
-    #ai 끝
+    #[AI] 끝
     blit_shadow(surf, m.kind, f"{base}_walk.png", at)
     if not blit_body(surf, path, m.face, i, at, loop, flashing(m)):
-        #ai 시작
+        #[AI: ChatGPT] 시작
         pygame.draw.circle(surf, ZOMBIE_COLOR[m.kind], at, px(m.radius))
 
 
 # ---------- 철갑 파쇄자 ----------
-        #ai 끝
+        #[AI] 끝
 def iron_layers(motion, plates, rage):
     #광폭화면 광폭화 그림 한 장, 아니면 본체 + 남은 장갑판 (1번부터 깨짐)
     if rage:
@@ -178,45 +178,45 @@ def iron_layers(motion, plates, rage):
         f"{_CR}plates/crusher_plate{k}_{motion}.png" for k in range(total - plates + 1, total + 1)]
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_iron(surf, b):
     if b.mode == "stun":
-#ai 끝
+#[AI] 끝
         motion, i, loop = "stun", b.age * ANIM_FPS, True
-    #ai 시작
+    #[AI: ChatGPT] 시작
     elif b.mode == "charge":
-    #ai 끝
+    #[AI] 끝
         motion, i, loop = "charge_loop", b.age * ANIM_FPS, True
-    #ai 시작
+    #[AI: ChatGPT] 시작
     elif b.mode == "warn":
-    #ai 끝
+    #[AI] 끝
         motion, i, loop = "charge_start", span(f"{_CR}crusher_charge_start.png", b.mode_t, b.warn_time()), False
-    #ai 시작
+    #[AI: ChatGPT] 시작
     elif b.mode == "attack":
-    #ai 끝
+    #[AI] 끝
         every = S.MONSTER_SOUND["attack_every"]
         motion, i, loop = "attack", span(f"{_CR}crusher_attack.png", b.mode_t % every, every), False
-    #ai 시작
+    #[AI: ChatGPT] 시작
     else:
-    #ai 끝
+    #[AI] 끝
         motion, i, loop = "move", b.age * ANIM_FPS, True
-    #ai 시작
+    #[AI: ChatGPT] 시작
     at = scr(b.pos)
-    #ai 끝
+    #[AI] 끝
     blit_shadow(surf, "iron", f"{_CR}crusher_move.png", at)
-    #ai 시작
+    #[AI: ChatGPT] 시작
     ok = True
-    #ai 끝
+    #[AI] 끝
     for path in iron_layers(motion, b.plates, b.rage):
         ok = blit_body(surf, path, b.face, i, at, loop, flashing(b)) and ok
-    #ai 시작
+    #[AI: ChatGPT] 시작
     if not ok:
         pygame.draw.circle(surf, (110, 110, 130), at, px(b.radius))
         pygame.draw.line(surf, (230, 230, 230), at, at + b.face * px(b.radius), 3)
 
 
 # ---------- 독성 둥지·분열체 ----------
-    #ai 끝
+    #[AI] 끝
 def acid_frame(b):
     #산성 분출 모션 프레임: 분출 순간 = attack 프레임 3 (분출 중이 아니면 None)
     lead = 3 / ANIM_FPS
@@ -228,19 +228,19 @@ def acid_frame(b):
     return None
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_spray(surf, b):
-#ai 끝
+#[AI] 끝
     #분출 순간 부채꼴 (8프레임)
     if b.acid_fire_t < 8 / ANIM_FPS:
-        #ai 시작
+        #[AI: ChatGPT] 시작
         who = "nest" if b.kind == "nest" else "split"
-        #ai 끝
+        #[AI] 끝
         img = R.effect(f"{_BFX}acid_fan_{who}_spray.png", b.acid_fire_t * ANIM_FPS, 8)
-        #ai 시작
+        #[AI: ChatGPT] 시작
         if img is not None:
             blit_from_pivot(surf, img, scr(b.pos), b.acid_dir)
-        #ai 끝
+        #[AI] 끝
 
 
 def draw_nest(surf, b):
@@ -265,51 +265,51 @@ def draw_nest(surf, b):
         pygame.draw.circle(surf, (110, 160, 70), at, px(b.radius))
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_split(surf, b):
-#ai 끝
+#[AI] 끝
     prefix = f"{_NS}split_beta" if b.split_name == "beta" else f"{_NS}split_alpha"
-    #ai 시작
+    #[AI: ChatGPT] 시작
     at = scr(b.pos)
-    #ai 끝
+    #[AI] 끝
     loop = False
-    #ai 시작
+    #[AI: ChatGPT] 시작
     if b.mode == "fuse":
-    #ai 끝
+    #[AI] 끝
         img = R.effect(f"{_BFX}split_fuse_range_r2_5tile.png", b.mode_t * ANIM_FPS, 6, loop=True)
-        #ai 시작
+        #[AI: ChatGPT] 시작
         if img is not None:
-        #ai 끝
+        #[AI] 끝
             blit_center(surf, img, at)
-        #ai 시작
+        #[AI: ChatGPT] 시작
         else:
             pygame.draw.circle(surf, (230, 90, 60), at, px(S.SPLIT["fuse"]["radius"]), 1)
-        #ai 끝
+        #[AI] 끝
         lead = 4 / ANIM_FPS #자폭 순간 = explode 프레임 4
-        #ai 시작
+        #[AI: ChatGPT] 시작
         t = S.SPLIT["fuse"]["time"]
         if b.mode_t >= t - lead:
-        #ai 끝
+        #[AI] 끝
             motion, i = "explode", (b.mode_t - (t - lead)) * ANIM_FPS
-        #ai 시작
+        #[AI: ChatGPT] 시작
         else:
-        #ai 끝
+        #[AI] 끝
             motion, i, loop = "fuse", b.age * ANIM_FPS, True
-    #ai 시작
+    #[AI: ChatGPT] 시작
     else:
         draw_spray(surf, b)
         if b.mode == "spawn":
-    #ai 끝
+    #[AI] 끝
             motion, i = "spawn", span(f"{prefix}_spawn.png", b.mode_t, S.SPLIT["spawn_time"])
         elif acid_frame(b) is not None:
             motion, i = "attack", acid_frame(b)
-        #ai 시작
+        #[AI: ChatGPT] 시작
         else:
-        #ai 끝
+        #[AI] 끝
             motion, i, loop = "move", b.age * ANIM_FPS, True
     blit_shadow(surf, "split", f"{prefix}_move.png", at)
     if not blit_body(surf, f"{prefix}_{motion}.png", b.face, i, at, loop, flashing(b)):
-        #ai 시작
+        #[AI: ChatGPT] 시작
         pygame.draw.circle(surf, (130, 170, 80), at, px(b.radius))
 
 
@@ -320,19 +320,19 @@ def draw_lane(surf, m):
     if v.length_squared() == 0:
         return
     if m.kind == "breaker":
-        #ai 끝
+        #[AI] 끝
         path = _FX + "charger_path_segment.png"
-    #ai 시작
+    #[AI: ChatGPT] 시작
     else:
         locked = m.mode == "charge" or m.mode_t >= m.warn_time() - S.IRON["lock"]
-    #ai 끝
+    #[AI] 끝
         path = _BFX + f"crusher_charge_path_2tile_segment_{'locked' if locked else 'track'}.png"
     seg = R.effect(path, ticks_frame(), 6, loop=True)
-    #ai 시작
+    #[AI: ChatGPT] 시작
     if seg is not None:
-    #ai 끝
+    #[AI] 끝
         blit_from_pivot(surf, strip(seg, round(v.length() / seg.get_width())), start, v)
-    #ai 시작
+    #[AI: ChatGPT] 시작
     else:
         half = m.radius if m.kind == "breaker" else S.IRON["lane_width"] / 2
         side = Vec(-v.y, v.x).normalize() * px(half)
@@ -344,9 +344,9 @@ def draw_cone(surf, b):
     a = S.ACID
     who = "nest" if b.kind == "nest" else "split"
     name = "telegraph_locked" if b.acid_warn >= a["warn"] - a["lock"] else "telegraph_track"
-    #ai 끝
+    #[AI] 끝
     img = R.effect(f"{_BFX}acid_fan_{who}_{name}.png", ticks_frame(), 6, loop=True)
-    #ai 시작
+    #[AI: ChatGPT] 시작
     at = scr(b.pos)
     if img is not None:
         blit_from_pivot(surf, img, at, b.acid_dir)
@@ -365,13 +365,13 @@ def draw_ground(surf, game, camera):
     _cam = camera
     for e in game.effects:
         if e["name"] == "crater":
-    #ai 끝
+    #[AI] 끝
             img = R.effect(_BFX + "nest_emerge_crater_fade.png", e["t"] / e["dur"] * 6, 6, body_scale=True)
-            #ai 시작
+            #[AI: ChatGPT] 시작
             if img is not None:
-            #ai 끝
+            #[AI] 끝
                 blit_center(surf, img, scr(e["pos"]))
-    #ai 시작
+    #[AI: ChatGPT] 시작
     for m in game.monsters:
         if getattr(m, "lane", None) is not None:
             draw_lane(surf, m)
@@ -391,7 +391,7 @@ def draw_bodies(surf, game, camera):
             draw_split(surf, m)
         else:
             draw_zombie(surf, m)
-    #ai 끝
+    #[AI] 끝
 
 
 def draw_effects(surf, game, camera):

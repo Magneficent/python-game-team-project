@@ -215,9 +215,9 @@ STAGES = [
 ]
 #1스테이지 5웨이브 보스로 옮기면서 원래 구성(거대병2·돌파병3·수송병2)으로 되돌림 (예전 1웨이브일 때는 거대병1·돌파병2·수송병1로 줄였었음)
 ELITES = {"horde": {"name": "좀비 무리", "members": {"tank": 2, "breaker": 3, "transport": 2}, "at": 2.0,
-                    #ai 시작
+                    #[AI: ChatGPT] 시작
                     "radius": 1.5, "spacing": 0.85}} #radius = 예고 원 크기, spacing = 멤버 사이 간격
-                    #ai 끝
+                    #[AI] 끝
 WARN_TIME = 3.0 #보스·무리 예고 뒤 등장까지
 BOSS_NAMES = {"iron": "철갑 파쇄자", "nest": "독성 둥지"}
 
@@ -326,34 +326,34 @@ DRAW_ROWS = {"down": 0, "up": 1, "left": 2, "right": 3}
 #[AI] 끝
 
 # ---------- 몬스터 ----------
-#ai 시작
+#[AI: ChatGPT] 시작
 #몬스터 걷는 속도 배율 (아래 표의 speed에 곱함). 돌진·폭발 같은 공격 속도와 둥지 나선 속도는 그대로
 MONSTER_SPEED_MUL = 0.7
 
 # 일반 몬스터 6종. 앞의 3종(runner, chaser, tank)은 팀원 문서의 이름·값 그대로
 #   target: 'core' = 거점으로 감 / 'player' = 플레이어를 쫓아감
-#ai 끝
+#[AI] 끝
 #   dps: 초당 피해. 공격 모션 한 바퀴(ATTACK every초)에 dps x every만큼을 hit_frames(타격 프레임)에 나눠서 줌 (벽도 같음)
-#ai 시작
+#[AI: ChatGPT] 시작
 #   charge / fuse / arrive: 이 값이 있는 종류만 그 행동을 함 (돌진 / 자폭 / 도착하면 사라짐)
 MONSTERS = {
     "runner": {"name": "돌격병", "radius": 0.3, "speed": 2.25, "hp": 20, "dps": 15, "target": "core", "gold": 5,
-#ai 끝
+#[AI] 끝
                "hit_frames": (4,)}, #두 손 내려치기
-    #ai 시작
+    #[AI: ChatGPT] 시작
     "chaser": {"name": "추적자", "radius": 0.3, "speed": 3, "hp": 30, "dps": 20, "target": "player", "gold": 6,
-    #ai 끝
+    #[AI] 끝
                "hit_frames": (3, 5)}, #할퀴기 + 물기 (한 번에 10씩)
     "tank": {"name": "거대병", "radius": 0.55, "speed": 1.25, "hp": 150, "dps": 40, "target": "core", "gold": 15,
              "hit_frames": (3,)}, #훅 펀치
-    #ai 시작
+    #[AI: ChatGPT] 시작
     #돌파형: 플레이어 가까이 가면 직선 돌진, 맞은 플레이어를 밀어냄
     "breaker": {"name": "돌파병", "radius": 0.35, "speed": 2.5, "hp": 60, "dps": 20, "target": "player", "gold": 10,
-    #ai 끝
+    #[AI] 끝
                 "hit_frames": (3,), #펀치
                 "charge": {"start": 4, #몸 가장자리 사이 거리가 이만큼 안이면 멈추고 돌진 예고
                            "warn": 1.2, "lock": 0.3, #예고 시간 (준비 소리 길이), 마지막 0.3초는 방향 고정
-                           #ai 시작
+                           #[AI: ChatGPT] 시작
                            "speed": 8, "dist": 8, #돌진 속도, 최대 거리
                            "damage": 25, "push": 2, #맞은 플레이어 피해, 밀려나는 거리
                            "cooldown": 6.0}},
@@ -370,9 +370,9 @@ SPAWN_GAP = 0.35 #수송병이 죽을 때 돌격병이 나오는 거리 (몸 가
 #철갑 파쇄자 (3웨이브 보스): 방향별 장갑, 예고 돌진, 벽에 부딪히면 기절 + 장갑판 파괴, 장갑판 0장이면 광폭화
 IRON = {
     "name": "철갑 파쇄자", "radius": 1, "hp": 1200, "speed": 1.75, "rage_speed": 2.375, "dps": 30, "gold": 200,
-                           #ai 끝
+                           #[AI] 끝
     "hit_frames": (4,), #근접 펀치
-    #ai 시작
+    #[AI: ChatGPT] 시작
     "detect": 8, "lose": 10, #이 거리 안의 플레이어를 쫓음, 이 거리 밖으로 나가면 놓치고 거점으로
     "charge_start": 6, #대상과의 거리(가장자리 사이)가 이만큼 안이면 멈추고 돌진 예고
     "warn": 2.0, "rage_warn": 1.5, "lock": 0.5, #예고 시간 (솔로 보정 값), 마지막 0.5초는 방향 고정
@@ -406,16 +406,16 @@ SPLIT = {
     "acid_cooldown": 6.0, "acid_offset": 2.5, #두 분열체의 분출 시작을 2.5초 어긋나게 (솔로 보정)
     "fuse": {"time": 2.0, "slow": 0.5, "radius": 2.5, "player_damage": 50, "monster_damage": 30, "wall_damage": 60},
 }
-    #ai 끝
+    #[AI] 끝
 
 #몬스터 스프라이트 배율 (UI가 플레이어 40x44 프레임을 60x66으로 그리는 것과 같게)
 MONSTER_SPRITE_SCALE = 1.5
 
-#ai 시작
+#[AI: ChatGPT] 시작
 #그리기용 효과 시간 (logic이 game.effects에 넣고 monster_draw가 그림)
 EFFECT_TIME = {"death": 0.9, "boss_death": 1.0, "explosion": 0.6, "split_explosion": 0.7,
                "crater": 2.5, "plate_break": 0.75,
-#ai 끝
+#[AI] 끝
                "nest_death": 1.3 / (5 / 8)} #둥지 사망: 갈라지는 프레임(8개 중 5)이 분열 소리의 1.3초에 오도록 (약 2.08초)
 
 # ---------- 근접 공격 모션 ----------
@@ -437,21 +437,21 @@ BODY = {
 }
 
 # ---------- 몬스터 소리 (monster_sound.py) ----------
-#ai 시작
+#[AI: ChatGPT] 시작
 MONSTER_SOUNDS = ASSETS / "sounds" / "sfx" / "monster"
 MONSTER_SOUND = {
     "volume": 0.5, #몬스터 효과음 기본 음량 (UI 효과음은 SOUND_VOLUME)
     "near": 8, "far": 18, #플레이어에서 near타일 안은 최대 음량, far타일 밖은 안 들림 (사이는 점점 작게)
     "repeat_gap": 0.06, #같은 파일을 이 초 안에 다시 재생하지 않음 (총알 연사로 피격음이 겹치지 않게)
-#ai 끝
+#[AI] 끝
     "attack_every": ATTACK["every"], #공격 모션 한 바퀴 길이 (공격음 간격)
-    #ai 시작
+    #[AI: ChatGPT] 시작
     "attack_gap": 0.3, #같은 종류 공격음끼리 최소 간격 (여러 마리가 동시에 때릴 때 너무 시끄럽지 않게)
     "groan_every": (4.0, 9.0), #몬스터마다 이 범위의 무작위 초마다 신음
     "groan_gap": 0.8, #신음끼리 최소 간격 (여러 마리가 한꺼번에 신음하지 않게)
     "channels": 32, #동시에 재생할 수 있는 소리 수 (pygame 기본 8)
 }
-    #ai 끝
+    #[AI] 끝
 
 # =====================================================================
 # 15. 맵 장식
@@ -886,10 +886,10 @@ UI_LAYOUT = {
 
     "story": {
         "intro_pause_seconds": 3.0,
-        #ai 시작
+        #[AI: ChatGPT] 시작
         "ending_success_seconds": 2.0,
         "ending_pause_seconds": 3.0,
-        #ai 끝
+        #[AI] 끝
         "gradient_height": 330,
         "subtitle_x": 72,
         "subtitle_y": 478,

@@ -126,11 +126,11 @@ def scout_dash(player, current_time, WIDTH, HEIGHT, walls=()):
                         WIDTH, HEIGHT, walls):
             break
     #[AI] 끝
-    #ai시작
+    #[AI: ChatGPT] 시작
     player["last_dash_time"] = current_time
 
     return True
-#ai끝
+#[AI] 끝
 
 
 # 탱커 기본 능력치
@@ -139,7 +139,7 @@ TANKER_MAX_HP = 200
 TANKER_RADIUS = 0.35
 TANKER_GUN = make_gun("smg")
 
-#ai시작
+#[AI: ChatGPT] 시작
 def create_tanker(start_x, start_y):
     """탱커 플레이어 정보를 만든다."""
     return {
@@ -155,7 +155,7 @@ def create_tanker(start_x, start_y):
         #[AI] 끝
     }
 
-#ai끝
+#[AI] 끝
 
 #[AI: Claude] 시작
 # [수정] 탱커 피해 감소 삭제: TANKER_DAMAGE_REDUCTION, "damage_reduction" 키, tanker_take_damage
@@ -734,7 +734,7 @@ def build_wall(game, values, x, y):
 
 
 #[AI: Claude] 시작
-# 건축가 F키: 돌 줍기. 돌은 맵에 정해진 자리(config PREVIEW_STONE_CELLS)에만 있고, 주우면 사라짐 (다시 안 생김)
+# 건축가 F키: 돌 줍기. 돌은 맵에 정해진 자리(config PREVIEW_STONE_CELLS)에만 있고, 주우면 사라짐 (새 웨이브에 main이 다시 채움)
 def nearest_stone(stones, x, y):
     """(x, y)에서 주울 수 있는 거리(PREVIEW_STONE_RANGE) 안의 가장 가까운 돌 칸. 없으면 None"""
     best = None

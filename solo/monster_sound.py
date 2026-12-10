@@ -1,5 +1,5 @@
 # 몬스터 소리 (assets/sounds/sfx/monster, 규칙은 그 폴더의 README.txt)
-#ai 시작
+#[AI: ChatGPT] 시작
 # main.py(UI)의 PreviewScene이 매 프레임 부름:
 #   update(game, dt, gain) - game.events의 소리 이벤트 재생 + 몬스터 상태를 보고 공격음·신음·루프 재생
 #   silence()              - 루프 소리 끄기 (일시정지, 상점, 결과 화면, 장면 바꿀 때)
@@ -49,7 +49,7 @@ LOOPS = [
     ("nest", "move_loop", lambda m: m.mode == "move"),
     ("split", "move_loop", lambda m: m.mode == "move"),
 ]
-#ai 끝
+#[AI] 끝
 
 # 효과음 안의 타격 시각을 새 애니메이션(zombies 폴더, README의 이벤트 프레임)에 맞춤
 #   (종류, 동작) -> (화면에서 그 일이 보이는 시각, 효과음 안에서 그 소리가 나는 시각) 초
@@ -76,7 +76,7 @@ SUMMON_LEAD = 0.9 #nest_summon: 0.8~1.0초에 튀어나옴 -> 실제 소환보�
 
 _sounds = {} #(종류, 동작, 건너뛸 초) -> [Sound, ...] (파일이 없으면 빈 리스트)
 _pending = [] #미뤄 둔 소리: (재생할 시각, Sound, 음량)
-#ai 시작
+#[AI: ChatGPT] 시작
 _last = {} #(종류, 동작) -> 마지막 재생 시각 (게임 시간, 초)
 _seen = {} #id(몬스터) -> {"mode", "t", "cycle", "groan", "summon"} 지난 프레임 상태 (공격음·신음·미리 틀 소리)
 _last_groan = -100.0
@@ -95,7 +95,7 @@ def _init():
         pygame.mixer.set_reserved(len(LOOPS)) #0 ~ len(LOOPS)-1번 채널은 루프 전용 (UI 효과음이 쓰지 않음)
         _ready = True
     return True
-#ai 끝
+#[AI] 끝
 
 
 def _trim(snd, skip):
@@ -115,7 +115,7 @@ def sounds(kind, action, skip=0.0):
         if key not in _sounds:
             _sounds[key] = [_trim(snd, skip) for snd in sounds(kind, action)]
         return _sounds[key]
-    #ai 시작
+    #[AI: ChatGPT] 시작
     key = (kind, action)
     if key not in _sounds:
         folder, name = OVERRIDE.get(key) or (SOURCE[kind][0], f"{SOURCE[kind][1]}_{action}")
@@ -157,13 +157,13 @@ def play(game, kind, action, pos, gain):
     gap = S.MONSTER_SOUND["attack_gap" if action == "attack" else "repeat_gap"]
     if _clock - _last.get(key, -100.0) < gap:
         return
-    #ai 끝
+    #[AI] 끝
     see, hit = SYNC.get(key, (0.0, 0.0))
     choices = sounds(kind, action, max(0.0, hit - see))
-    #ai 시작
+    #[AI: ChatGPT] 시작
     if not choices:
         return
-    #ai 끝
+    #[AI] 끝
     _last[key] = _clock
     if see > hit: #타격이 화면보다 먼저 들리면 늦게 틀기
         _pending.append((_clock + see - hit, random.choice(choices), volume))
@@ -173,7 +173,7 @@ def play(game, kind, action, pos, gain):
 
 def _start(snd, volume):
     channel = snd.play()
-    #ai 시작
+    #[AI: ChatGPT] 시작
     if channel is not None:
         channel.set_volume(volume)
 
@@ -184,20 +184,20 @@ def update(game, dt, gain):
     if not _init():
         return
     _clock += dt
-    #ai 끝
+    #[AI] 끝
     for item in [x for x in _pending if x[0] <= _clock]:
         _pending.remove(item)
         _start(item[1], item[2])
-    #ai 시작
+    #[AI: ChatGPT] 시작
     for kind, action, pos in game.events:
         play(game, kind, action, pos, gain)
     cfg = S.MONSTER_SOUND
     alive = {}
     for m in game.monsters:
-    #ai 끝
+    #[AI] 끝
         st = _seen.get(id(m)) or {"mode": None, "t": 0.0, "cycle": -1, "summon": 0.0,
                                   "groan": random.uniform(*cfg["groan_every"])}
-        #ai 시작
+        #[AI: ChatGPT] 시작
         alive[id(m)] = st
         #공격음: 공격 모션이 시작될 때와 모션이 한 바퀴 돌 때마다
         if m.kind in ATTACK_KINDS and m.mode == "attack":
@@ -212,7 +212,7 @@ def update(game, dt, gain):
                 play(game, m.kind, "groan", m.pos, gain)
                 _last_groan = _clock
                 st["groan"] = random.uniform(*cfg["groan_every"])
-        #ai 끝
+        #[AI] 끝
         #철갑 파쇄자 돌진 예고음: 예고가 끝나는 순간(돌진 시작)에 소리도 끝나도록
         if m.kind == "iron" and m.mode == "warn":
             at = max(0.0, m.warn_time() - TELEGRAPH_LEN)
@@ -226,7 +226,7 @@ def update(game, dt, gain):
                 play(game, "nest", "summon", m.pos, gain)
         st["mode"], st["t"] = m.mode, m.mode_t
         st["summon"] = getattr(m, "summon_t", 0.0)
-    #ai 시작
+    #[AI: ChatGPT] 시작
     _seen.clear()
     _seen.update(alive)
     #루프: 그 상태인 몬스터 중 가장 가까운 것의 거리로 음량
@@ -248,5 +248,5 @@ def silence():
         return
     for i in range(len(LOOPS)):
         pygame.mixer.Channel(i).stop()
-    #ai 끝
+    #[AI] 끝
     _pending.clear()

@@ -33,14 +33,14 @@ INK, MUTED, OLIVE = S.INK, S.MUTED, S.OLIVE
 GOLD = S.GOLD
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def preview_weapon(key):
     # 플레이어에게 표시할 무기 스프라이트만 찾습니다.
     sprite = S.PREVIEW_WEAPON_SPRITES.get(key)
     if sprite:
         return {"sprite": sprite}
     return None
-#ai 끝
+#[AI] 끝
 
 
 # 공용 그림·버튼·모달·사운드 처리
@@ -54,11 +54,11 @@ _music_gain = 0.45
 
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def viewport(size):
     # 창에 들어가는 비율 고정 논리 화면 영역을 반환합니다.
     return pygame.Rect((0, 0), S.UI_SIZE).fit(pygame.Rect((0, 0), size))
-#ai 끝
+#[AI] 끝
 
 #마우스 좌표 변환
 def logical_position(position):
@@ -86,7 +86,7 @@ def pointer_position():
     return logical_position(pygame.mouse.get_pos())
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=1)
 def korean_font_path():
     # 한글 글리프가 있는 에셋 또는 시스템 글꼴 경로를 반환합니다.
@@ -103,10 +103,10 @@ def korean_font_path():
             return str(path)
     logging.warning("한글 글꼴을 찾을 수 없습니다: %s", S.UI_FONTS)
     return None
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=64)
 def font(size, mono=False, bold=False, styled=False):
     # 크기 size와 고정폭·굵기·원본 스타일 옵션에 맞는 글꼴을 반환합니다.
@@ -119,18 +119,18 @@ def font(size, mono=False, bold=False, styled=False):
     face = pygame.font.Font(korean_font_path(), pixels)
     face.set_bold(bold)
     return face
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=256)
 def _text_image(text, size, color, mono, bold, styled):
     # 문자열과 글꼴 옵션으로 렌더링한 텍스트 표면을 반환합니다.
     return font(size, mono, bold, styled).render(text, True, color)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_text(surface, text, pos, size=24, color=S.WHITE, center=False, *,
               anchor=None, mono=False, bold=False, styled=False):
     # surface의 pos에 문구를 그립니다. 크기·색·정렬·글꼴을 지정할 수 있으며 반환값은 없습니다.
@@ -147,10 +147,10 @@ def draw_text(surface, text, pos, size=24, color=S.WHITE, center=False, *,
 
     surface.blit(image, rect)
     
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def wrap_text(text, size, width):
     # 크기 size의 원본 글꼴로 너비 width에 맞게 문구를 나눈 줄 목록을 반환합니다.
     lines = []
@@ -167,10 +167,10 @@ def wrap_text(text, size, width):
         line = candidate
     lines.append(line)
     return lines
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=128)
 def load_png(name):
     # 이미지 루트 기준 확장자 없는 name의 PNG를 반환하고 로드 실패는 기록합니다.
@@ -180,10 +180,10 @@ def load_png(name):
     except (OSError, pygame.error) as error:
         logging.error("UI 이미지 로드 실패 (%s): %s", path, error)
         return None
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=256)
 def ui_image(name, size, mode="stretch"):
     # PNG name을 size로 조정해 반환합니다. mode는 늘리기, 비율 유지(fit), 채우기(cover)입니다.
@@ -202,10 +202,10 @@ def ui_image(name, size, mode="stretch"):
     if min(size) <= 2 or min(image.get_size()) <= 2:
         return pygame.transform.scale(image, size)
     return pygame.transform.smoothscale(image, size)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=24)
 def basic_skill_icon(skill, size):
     # 스프라이트 시트에서 기술 하나를 골라 화면 크기에 맞춥니다.
@@ -233,10 +233,10 @@ def basic_skill_icon(skill, size):
         return None
     fitted = bounds.fit(pygame.Rect((0, 0), size))
     return pygame.transform.smoothscale(tile.subsurface(bounds), fitted.size)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_image(surface, name, rect, mode="stretch", opacity=255):
     # surface의 rect 중심에 PNG name을 그립니다. mode와 불투명도를 지정하며 반환값은 없습니다.
     rect = pygame.Rect(rect)
@@ -246,10 +246,10 @@ def draw_image(surface, name, rect, mode="stretch", opacity=255):
             image = image.copy()
             image.set_alpha(opacity)
         surface.blit(image, image.get_rect(center=rect.center))
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=16)
 def _sound(name):
     # name에 해당하는 WAV 효과음을 반환합니다. 읽지 못하면 경고를 기록하고 None을 반환합니다.
@@ -260,7 +260,7 @@ def _sound(name):
     except (OSError, pygame.error) as error:
         logging.warning("UI 효과음 로드 실패 (%s): %s", name, error)
         return None
-#ai 끝
+#[AI] 끝
 
  
 # 믹서가 초기화된 경우 name의 효과음을 재생합니다. 연속 재생을 제한하며 반환값은 없습니다.
@@ -310,16 +310,16 @@ def apply_sound_preferences(values):
         _volume_gain = master * effects / 10000
         _music_gain = master * music / 10000
             
-    #ai 시작    
+    #[AI: ChatGPT] 시작
     if pygame.mixer.get_init():
         for index in range(pygame.mixer.get_num_channels()):
             pygame.mixer.Channel(index).set_volume(_volume_gain)
         # 공용 UI의 현재 상태를 이 코드에서 적용합니다.
         set_music_volume(_music_track)
-    #ai 끝
+    #[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def set_music_volume(track):
     # 메인 메뉴 곡을 다른 배경음보다 작게 재생합니다.
     # 설정 60%에서 이전 20%와 같은 배경음 세기를 적용합니다.
@@ -327,24 +327,24 @@ def set_music_volume(track):
     if track == "menu":
         volume *= 0.65
     pygame.mixer.music.set_volume(volume)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def play_music(track):
     # 장면이 바뀔 때만 곡을 교체하고 끝까지 반복 재생합니다.
     global _music_track
     if not pygame.mixer.get_init():
         return
-    #ai 시작
+    #[AI: ChatGPT] 시작
     if track is None:
         pygame.mixer.music.stop()
         _music_track = None
         return
-    #ai 끝
+    #[AI] 끝
     if track == _music_track and pygame.mixer.music.get_busy():
         return
-    #ai 시작
+    #[AI: ChatGPT] 시작
     # 스토리 음원이 빠져 있으면 이전 곡을 정지하고 무음으로 재생합니다.
     if track in ("intro", "ending"):
         pygame.mixer.music.stop()
@@ -370,7 +370,7 @@ def play_music(track):
             except (OSError, pygame.error) as error:
                 logging.warning("스토리 배경음 로드 실패 (%s): %s", track, error)
         return
-    #ai 끝
+    #[AI] 끝
     try:
         # MP3를 우선 사용하고 기존 WAV도 그대로 재생할 수 있게 합니다.
         path = S.MUSIC_SOUNDS / f"{track}.mp3"
@@ -378,19 +378,19 @@ def play_music(track):
             path = S.MUSIC_SOUNDS / f"{track}.wav"
         pygame.mixer.music.load(str(path))
         set_music_volume(track)
-        #ai 끝
+        #[AI] 끝
         pygame.mixer.music.play(-1)
         _music_track = track
-    #ai 시작
+    #[AI: ChatGPT] 시작
     except (OSError, pygame.error) as error:
         logging.warning("배경음 로드 실패 (%s): %s", track, error)
-#ai 끝
+#[AI] 끝
 
 
 class Button:
     # 기존 일반 버튼과 원본 UI의 이미지 버튼을 모두 지원합니다.
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def __init__(self, rect, text, on_click, *, skin=None, accent=False,
                  enabled=True, role=None, click_args=()):
         # 배치 rect, 문구 text, 클릭 콜백을 설정합니다. PNG 스킨과 직업 표시 옵션을 받을 수 있습니다.
@@ -412,9 +412,9 @@ class Button:
 
         self.hovered = False
         self.pressed = False
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def scaled_rect(self):
         # 현재 배율과 직업 카드의 호버 오프셋을 적용한 사각형을 반환합니다.
         width = round(self.rect.width * self.scale)
@@ -427,9 +427,9 @@ class Button:
             y += 4
 
         return pygame.Rect(x, y, width, height)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def image_rect(self):
         # 버튼 이미지가 실제로 그려지는 사각형을 반환합니다.
         if not self.skin:
@@ -438,7 +438,7 @@ class Button:
         if self.role and self.hovered:
             return rect.inflate(0, 6).move(0, -2)
         return rect
-    #ai 끝
+    #[AI] 끝
 
     # 현재 표시된 버튼 사각형을 기준으로 입력을 판정합니다.
     def contains(self, pos):
@@ -453,7 +453,7 @@ class Button:
 
         return False
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def handle_event(self, event):
         # Pygame event를 처리하고 클릭 콜백을 실행했으면 True를 반환합니다.
         # 현재 입력 이벤트의 종류를 확인합니다.
@@ -478,9 +478,9 @@ class Button:
             self.on_click(*self.click_args)
             return True
         return False
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def update(self, mouse_pos, dt):
         # 좌표 mouse_pos와 경과 시간 dt(초)로 호버·눌림·복귀를 갱신합니다. 반환값은 없습니다.
         hovered = self.enabled and self.contains(mouse_pos)
@@ -515,9 +515,9 @@ class Button:
         self.scale = self.start + difference * animation
         # 클릭 확대 시간은 프레임마다 줄어들고, 0이 되면 평소 크기로 돌아갑니다.
         self.rebound = max(0.0, self.rebound - dt)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def draw(self, surface, selected=False):
         # surface에 버튼을 그립니다. selected는 직업 선택 강조에 사용하며 반환값은 없습니다.
         if not self.skin:
@@ -543,9 +543,9 @@ class Button:
                 color = INK
             draw_text(surface, self.text, rect.center, 20, color,
                       center=True, bold=True, styled=True)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def image_state(self, selected=False):
         # 버튼 상태에 대응하는 PNG 접미사를 반환합니다.
         if not self.enabled:
@@ -558,9 +558,9 @@ class Button:
             return 'hover'
         # 현재 처리에서 계산한 결과를 호출한 곳으로 돌려줍니다.
         return 'normal'
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def _draw_role(self, surface, rect, highlighted):
         # surface의 rect에 직업 문구와 표식을 그립니다. highlighted가 참이면 강조하며 반환값은 없습니다.
         if self.hovered:
@@ -585,10 +585,10 @@ class Button:
                   center=True, bold=True)
         if highlighted:
             draw_image(surface, "common/accent", (x - 44, rect.bottom - 1, 88, 3))
-    #ai 끝
+    #[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 class Modal:
     # 상점과 증강 화면에서 공유하는 PNG 오버레이 전환입니다.
 
@@ -643,10 +643,10 @@ class Modal:
         image.set_alpha(round(eased * 255))
         origin = pygame.Vector2(rect.center) * (1 - scale)
         surface.blit(image, (round(origin.x), round(origin.y)))
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 class ModalMenu:
     # PNG 패널과 이미지 버튼을 쓰는 일시정지·설정 메뉴입니다.
 
@@ -713,10 +713,10 @@ class ModalMenu:
                   INK, center=True, bold=True, styled=True)
         for button in self.buttons:
             button.draw(surface)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 class PauseMenu(ModalMenu):
     # 원본 일시정지 PNG로 계속하기, 설정, 메인 메뉴를 제공합니다.
 
@@ -730,7 +730,7 @@ class PauseMenu(ModalMenu):
         super().__init__(config["panel"], config["title"], config)
         rect = pygame.Rect(config["button"])
         spacing = config["spacing"]
-        #ai 끝
+        #[AI] 끝
         self.buttons = [
             Button(
                 rect,
@@ -760,7 +760,7 @@ class SettingsMenu(ModalMenu):
 
     panel_image = "pause/pause_panel"
     
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def __init__(self, app):
         # 사용자 설정과 볼륨 슬라이더, 모드 전환 버튼을 연결합니다.
         self.config = S.UI_LAYOUT["settings"]
@@ -876,7 +876,7 @@ class SettingsMenu(ModalMenu):
         if self.status:
             draw_text(surface, self.status, (self.rect.centerx, layout["status_y"]),
                       layout["status_size"], INK, center=True)
-    #ai 끝
+    #[AI] 끝
 
 
 # 맵 장식 데이터와 돌 표시 좌표
@@ -889,7 +889,7 @@ def stone_center(cell):
 
     return pixel_x, pixel_y
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=1)
 def map_props():
     # 맵 장식의 위치와 이미지 정보를 읽습니다.
@@ -924,7 +924,7 @@ def map_props():
         props.append((info["image"].removesuffix(".png"), (x, y), (width, height),
                       row.get("flip", False), angle))
     return props
-#ai 끝
+#[AI] 끝
 
 
 # 맵·기물·헬기·게임 HUD 그리기
@@ -934,22 +934,22 @@ COIN_ICON = S.COIN_ICON
 MAP_BOUNDS = pygame.Rect((0, 0), S.MAP_PIXEL_SIZE)
 def world_to_screen(x, y, camera=(0, 0)):
     # 서버 월드의 칸 좌표를 카메라 기준 픽셀로 변환합니다.
-    #ai 시작
+    #[AI: ChatGPT] 시작
     # 월드 타일 좌표에서 카메라 위치를 빼 화면 픽셀로 바꿉니다.
     return round((x - camera[0]) * TILE), round((y - camera[1]) * TILE)
-    #ai 끝
+    #[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def camera_view(position):
     # 지정한 픽셀 좌표를 따라가되 카메라를 맵 안에 유지합니다.
     view = pygame.Rect((0, 0), S.UI_SIZE)
     view.center = round(position[0]), round(position[1])
     return view.clamp(MAP_BOUNDS)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 class MapView:
     # 원본 필드와 기물을 렌더링하고 화면에 표시합니다.
 
@@ -1006,10 +1006,10 @@ class MapView:
             edge = pygame.Rect(rect).clip(view)
             if edge:
                 draw_image(surface, "game/border_tile", edge.move(-view.x, -view.y))
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=4)
 def extraction_image(name, size):
     # 사용자 PNG를 읽고, 아직 설치되지 않았다면 임시 표시를 반환합니다.
@@ -1029,10 +1029,10 @@ def extraction_image(name, size):
         pygame.draw.rect(image, (166, 174, 157, 205), (5, 87, 170, 6), border_radius=3)
         pygame.draw.rect(image, (166, 174, 157, 205), (87, 5, 6, 170), border_radius=3)
     return image
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_helipad_status(surface, view, hp, maximum, player_rects):
     # 착륙장 바깥에서 캐릭터와 겹치지 않는 자리에 거점 체력을 표시합니다.
     x, y = S.HELIPAD_POSITION[0] - view.x, S.HELIPAD_POSITION[1] - view.y
@@ -1050,10 +1050,10 @@ def draw_helipad_status(surface, view, hp, maximum, player_rects):
         if visible.contains(label_rect) and label_rect.collidelist(player_rects) == -1:
             draw_text(surface, label, label_rect.center, 16, OLIVE, center=True, bold=True)
             break
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_helicopter(surface, view, stage, elapsed):
     # 헬기 본체와 회전축을 같은 위치에 맞춰 하강·착륙·이륙을 그립니다.
     if stage not in ("landing", "landed", "departing"):
@@ -1079,10 +1079,10 @@ def draw_helicopter(surface, view, stage, elapsed):
     surface.blit(body, body.get_rect(center=center))
     rotor_rect = rotor.get_rect(center=rotor_center)
     surface.blit(rotor, rotor_rect)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_extraction_notice(surface, in_range, landed, *, center_x=640):
     # 탈출 안내는 전용 PNG 배경을 사용하고 상태 문구는 글꼴로 그립니다.
     rect = pygame.Rect(center_x - 170, 87, 340, 48)
@@ -1099,10 +1099,10 @@ def draw_extraction_notice(surface, in_range, landed, *, center_x=640):
     else:
         text = '탈출 헬기 도착'
     draw_text(surface, text, rect.center, 20, OLIVE, center=True, bold=True)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=80)
 #[AI: Claude] 시작
 def standing_frame(character, row=0):
@@ -1114,10 +1114,10 @@ def standing_frame(character, row=0):
     if sheet is not None and sheet.get_rect().contains(cell):
         return pygame.transform.scale(sheet.subsurface(cell), (60, 66))
     return None
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=24)
 def gear_frame(character, weapon_sprite):
     # 원본 무기와 분리된 손을 손잡이가 캔버스 중심에 오도록 합성합니다.
@@ -1140,10 +1140,10 @@ def gear_frame(character, weapon_sprite):
         if replacement is not None:
             gear.blit(replacement, (10, 7))
     return pygame.transform.scale(gear, (60, 36))
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_player(surface, center, character, aim, weapon=None):
     # 원본 걷기 프레임, 그림자와 무기 스프라이트를 겹쳐 그립니다.
     x, y = center
@@ -1177,10 +1177,10 @@ def draw_player(surface, center, character, aim, weapon=None):
         surface.blit(frame, frame.get_rect(center=center))
     if not behind:
         surface.blit(rotated, gear_rect)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=3)
 def merchant_idle_frame(lift):
     # 상체 높이만 바꿔 발이 같은 자리에 있는 대기 프레임을 만듭니다.
@@ -1203,10 +1203,10 @@ def merchant_idle_frame(lift):
     frame.blit(upper, (0, 0))
     frame.blit(lower, (0, waist + lift))
     return frame
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_merchant(surface, position, view, elapsed=0.0):
     # 상인 원본 이미지를 월드 위치에 표시합니다.
     x, y = position[0] - view.x, position[1] - view.y
@@ -1218,9 +1218,9 @@ def draw_merchant(surface, position, view, elapsed=0.0):
         draw_image(surface, "game/characters/player_shadow", (x - 17, feet[1] - 4, 34, 12))
         surface.blit(sprite, sprite.get_rect(midbottom=feet))
     draw_text(surface, "상인", (x, y - 50), 17, bold=True, anchor="midbottom")
-#ai 끝
+#[AI] 끝
 
-#ai 시작
+#[AI: ChatGPT] 시작
 # 상점 안내 표시를 화면에 그립니다.
 def draw_merchant_hint(surface, view):
     x, y = S.MERCHANT_POSITION[0] - view.x, S.MERCHANT_POSITION[1] - view.y
@@ -1231,10 +1231,10 @@ def draw_merchant_hint(surface, view):
     rect.clamp_ip(surface.get_rect().inflate(-16, -16))
     # 상인 위 안내에 B 키와 상점 열기 문구를 함께 표시합니다.
     draw_key_hint(surface, "game/shop/interaction_frame", rect, "B", "상점 열기")
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_key_hint(surface, image_name, rect, key, label):
     # 키와 동작 이름을 안내 패널의 좌우에 표시합니다.
     draw_image(surface, image_name, rect, "fit")
@@ -1242,19 +1242,19 @@ def draw_key_hint(surface, image_name, rect, key, label):
               OLIVE, center=True, bold=True)
     draw_text(surface, label, (rect.left + 59, rect.centery - 2), 17,
               anchor="midleft", bold=True)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def merchant_in_range(position):
     # 상인 위에 안내를 표시할 접근 거리를 확인합니다.
     dx = position[0] - S.MERCHANT_POSITION[0]
     dy = position[1] - S.MERCHANT_POSITION[1]
     return dx * dx + dy * dy <= S.MERCHANT_INTERACTION_DISTANCE ** 2
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_stone_hint(surface, view, cell):
     # 게임 규칙에서 채집 가능하다고 확인한 돌에 안내를 표시합니다.
     # 채집 안내를 해당 돌의 중심에 맞춥니다.
@@ -1272,18 +1272,18 @@ def draw_stone_hint(surface, view, cell):
     draw_hud_panel(surface, rect)
     # 화면에 이미지 또는 안내 문구를 표시합니다.
     draw_text(surface, label, rect.center, 16, S.WHITE, center=True, bold=True)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def preview_player_position(row):
     # 예시 플레이어의 위치를 타일에서 픽셀 좌표로 바꿉니다.
     # 플레이어 위치를 타일 단위에서 픽셀 단위로 바꿉니다.
     return pygame.Vector2(row[1:3]) * TILE
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_world(surface, state, my_id, field, *, helicopter_elapsed=0, merchant_elapsed=0,
                merchant_hint=False, boarding_hint=False, stone_hint=None):
     # 싱글 게임 상태를 픽셀 좌표로 옮겨 그립니다.
@@ -1328,10 +1328,10 @@ def draw_world(surface, state, my_id, field, *, helicopter_elapsed=0, merchant_e
         draw_merchant_hint(surface, view)
     if helicopter_stage in ("landing", "landed"):
         draw_extraction_notice(surface, boarding_hint, helicopter_stage == "landed")
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 # battle objects 표시를 화면에 그립니다.
 def draw_battle_objects(surface, state, camera):
     # 원본 엔진에서 산성 공격 예고 범위를 읽습니다.
@@ -1383,10 +1383,10 @@ def draw_battle_objects(surface, state, camera):
     for row in state.get("mines", ()):
         center = world_to_screen(row[1], row[2], camera)
         pygame.draw.circle(surface, (170, 129, 62), center, 6)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_acid_cones(surface, cones, camera):
     # 엔진이 보내는 산성 공격의 예고 범위와 분출 범위를 그립니다.
     overlay = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
@@ -1404,10 +1404,10 @@ def draw_acid_cones(surface, cones, camera):
         pygame.draw.polygon(overlay, color, points)
         pygame.draw.polygon(overlay, (*color[:3], 220), points, 2)
     surface.blit(overlay, (0, 0))
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=8)
 def hud_panel_image(size, image_name="hud/hud_panel"):
     # 패널 모서리와 테두리 두께를 유지하면서 내부를 지정한 크기로 늘립니다.
@@ -1437,20 +1437,20 @@ def hud_panel_image(size, image_name="hud/hud_panel"):
                 part = pygame.transform.smoothscale(part, part_size)
             panel.blit(part, (target_x[column], target_y[row]))
     return panel
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 # hud panel 표시를 화면에 그립니다.
 def draw_hud_panel(surface, rect, image_name="hud/hud_panel"):
     rect = pygame.Rect(rect)
     panel = hud_panel_image(rect.size, image_name)
     if panel is not None:
         surface.blit(panel, rect)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=12)
 def gauge_image(name, size):
     # 게이지 양끝의 비율을 유지하고 가운데 구간을 목표 너비에 맞춥니다.
@@ -1473,10 +1473,10 @@ def gauge_image(name, size):
         scaled_part = pygame.transform.smoothscale(part, (scaled_width, height))
         result.blit(scaled_part, (x, 0))
     return result
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def draw_gauge(surface, name, rect, fraction, label, label_color=OLIVE, *, label_size=16,
                outline=1):
     # 패널에 인쇄된 테두리 안에 채움 이미지와 수치를 그립니다.
@@ -1499,10 +1499,10 @@ def draw_gauge(surface, name, rect, fraction, label, label_color=OLIVE, *, label
     for dx, dy in offsets:
         draw_text(surface, label, (x + dx, y + dy), label_size, (14, 16, 12), center=True, bold=True)
     draw_text(surface, label, rect.center, label_size, label_color, center=True, bold=True)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 @lru_cache(maxsize=1)
 def boss_frame_image():
     # 보스 프레임 PNG 바깥의 투명 여백을 제외하고 HUD 크기로 맞춥니다.
@@ -1511,23 +1511,23 @@ def boss_frame_image():
         return None
     art = image.subsurface(image.get_bounding_rect(min_alpha=128))
     return pygame.transform.smoothscale(art, S.UI_LAYOUT["hud"]["boss_size"])
-#ai 끝
+#[AI] 끝
 
 
 
 class HUD:
     # HUD 표시값의 보간과 레벨·골드 강조를 관리합니다.
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def __init__(self):
         # 원본 HUD 배치와 초기 애니메이션 상태를 준비합니다.
         self.config = S.UI_LAYOUT["hud"]
         self.values = {}
         self.fills = {}
         self.level_flash = self.gold_flash = self.elapsed = 0.0
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def update(self, values, dt, *, snap=False):
         # 현재 수치에 맞춰 게이지 보간 및 변화 강조를 갱신합니다.
         # dt는 지난 프레임 이후 흐른 시간(초)입니다. 강조 효과의 남은 시간을 줄입니다.
@@ -1553,9 +1553,9 @@ class HUD:
                 # 현재값과 목표값의 차이를 경과 시간에 따라 줄여 게이지를 부드럽게 움직입니다.
                 self.fills[key] = target + (current - target) * exp(-12 * dt)
         self.values = dict(values)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def draw(self, surface, character_name, character_id=None, skill_slots=()):
         # 체력, 경험치, 레벨과 골드를 원본 프레임 위에 표시합니다.
         hp = self.values.get("hp", "—")
@@ -1643,9 +1643,9 @@ class HUD:
             amount_size -= 1
         draw_text(surface, amount, (amount_right, text_y),
                   amount_size, S.WHITE, bold=True, anchor="midright")
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def draw_boss(self, surface, round_rect, name, hp, maximum):
         # 라운드 HUD 바로 아래에 보스 이름과 현재 체력을 표시합니다.
         image = boss_frame_image()
@@ -1664,9 +1664,9 @@ class HUD:
             fraction = 0
         draw_gauge(surface, "health_low", gauge, fraction,
                    f"HP {hp:,} / {maximum:,}", S.WHITE, label_size=config["boss_hp_size"])
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def draw_round(self, surface, rect):
         # 현재 웨이브와 게임 시작 후 경과 시간을 표시합니다.
         draw_image(surface, "hud/round_display_frame", rect, "fit")
@@ -1694,9 +1694,9 @@ class HUD:
                   left.center, self.config["round_text_size"], S.WHITE, center=True, bold=True)
         draw_text(surface, clock, right.center, self.config["time_text_size"], S.WHITE,
                   center=True, mono=True, bold=True)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def draw_stone_balance(self, surface):
         # 건축물 설치 재화인 돌의 아이콘과 보유량을 표시합니다.
         # HUD 패널의 배치와 내부 아이콘 좌표는 config에서 읽습니다.
@@ -1709,9 +1709,9 @@ class HUD:
         draw_text(surface, self.values.get("stones", 0),
                   (rect.left + self.config["stone_text_x"], rect.centery),
                   self.config["stone_text_size"], OLIVE, bold=True, anchor="midleft")
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def draw_skills(self, surface, skills):
         # 기존 HUD 프레임에 고정 키와 스킬 아이콘을 표시합니다.
         # 설정에 저장된 슬롯별 좌표에서 스킬 칸을 그립니다.
@@ -1746,7 +1746,7 @@ class HUD:
                 kx, ky = self.config["skill_key_pos"]
                 draw_text(surface, key, (rect.left + kx, rect.top + ky),
                           self.config["skill_key_size"], OLIVE, bold=True)
-    #ai 끝
+    #[AI] 끝
 
 
 # 메뉴와 캐릭터·라운드 선택
@@ -1777,7 +1777,7 @@ class Scene:
 
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 def make_skill_icon(character):
     # 선택창 테두리 안에 캐릭터의 기본 기술 그림을 표시합니다.
     # 아이콘에 사용할 값을 정합니다.
@@ -1788,10 +1788,10 @@ def make_skill_icon(character):
     if picture is not None:
         icon.blit(picture, picture.get_rect(center=icon.get_rect().center))
     return icon
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 class StoryPauseScene(Scene):
     # 컷신 전에 음악과 효과음을 끄고 검은 화면을 잠시 보여줍니다.
     music_track = None
@@ -1832,10 +1832,10 @@ class EndingPauseScene(StoryPauseScene):
     @staticmethod
     def next_scene(app):
         return RoundSelectScene(app)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 class StoryScene(Scene):
     # 오프닝과 엔딩의 이미지, 자막, 입력과 장면 전환을 같은 방식으로 처리합니다.
     def __init__(self, app, kind, next_scene):
@@ -1977,31 +1977,31 @@ class StoryScene(Scene):
                 progress = 1 - progress
             self.fade.set_alpha(round(progress * 255))
             surface.blit(self.fade, (0, 0))
-#ai 끝
+#[AI] 끝
 
 
 class MenuScene(Scene):
     # 메뉴마다 공통으로 쓸 버튼 처리 틀입니다.
     # 메뉴에서 공유하는 이미지 버튼과 입력을 처리합니다.
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def __init__(self, app):
         # app을 연결하고 화면 버튼 목록을 준비합니다.
         super().__init__(app)
         # 메뉴 화면에서 사용할 buttons 값을 정합니다.
         self.buttons = []
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def handle_event(self, event):
         # 현재 메뉴의 버튼에 입력을 전달합니다.
         # 버튼 목록을 돌며 각 버튼에 입력을 전달하거나 상태를 갱신합니다.
         for button in self.buttons:
             if button.handle_event(event):
                 break
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def update(self, dt):
         # 프레임 시간 dt(초)만큼 버튼 상태를 갱신합니다. 반환값은 없습니다.
         if self.app.fade_phase != 'in':
@@ -2011,14 +2011,14 @@ class MenuScene(Scene):
         for button in self.buttons:
             # 마우스 위치와 경과 시간으로 버튼의 호버와 배율을 갱신합니다.
             button.update(mouse, dt)
-    #ai 끝
+    #[AI] 끝
 
 
 
 class MainMenuScene(MenuScene):
     # 좀비서바이벌 메인 메뉴입니다.
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def __init__(self, app):
         # 원본 메뉴 배치에 기존 클라이언트의 버튼 동작을 연결합니다.
         super().__init__(app)
@@ -2031,18 +2031,18 @@ class MainMenuScene(MenuScene):
         self.buttons = [Button(base.move(0, 0),"게임 시작", self.start_single,skin="main_menu/button")]
         self.buttons.append(Button(base.move(0, spacing * len(self.buttons)),"설정", app.settings_menu.show,skin="main_menu/button"))
         self.buttons.append(Button(base.move(0, spacing * len(self.buttons)),"게임 종료", app.quit,skin="main_menu/button"))
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def handle_event(self, event):
         # 설정 패널이 표시되는 동안 메인 메뉴 입력을 차단합니다.
         if self.app.settings_menu.modal.visible:
             self.app.settings_menu.handle_event(event)
         else:
             super().handle_event(event)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def update(self, dt):
         # 공유 설정 패널을 갱신하고 메인 버튼 호버를 처리합니다.
         settings = self.app.settings_menu
@@ -2052,16 +2052,16 @@ class MainMenuScene(MenuScene):
                 button.update((-1, -1), dt)
         else:
             super().update(dt)
-    #ai 끝
+    #[AI] 끝
 
     def start_single(self):
         # 게임 시작 버튼을 누르면 캐릭터 선택 화면으로 페이드 전환합니다.
-        #ai 시작
+        #[AI: ChatGPT] 시작
         if S.story:
             self.app.change_scene(IntroPauseScene, fade=True)
         else:
             self.app.change_scene(CharacterSelectScene, fade=True)
-    #ai 끝
+    #[AI] 끝
 
 
     def draw(self, surface):
@@ -2070,14 +2070,14 @@ class MainMenuScene(MenuScene):
         draw_image(surface, "main_menu/background", surface.get_rect())
         draw_image(surface, "main_menu/game_logo", self.logo_rect, "fit")
         for button in self.buttons:
-            #ai 시작
+            #[AI: ChatGPT] 시작
             button.draw(surface, selected=button.hovered)
-            #ai 끝
-        #ai 시작
+            #[AI] 끝
+        #[AI: ChatGPT] 시작
         layout = S.UI_LAYOUT["main_menu"]
         draw_text(surface, f"VERSION {S.GAME_VERSION}", layout["version_pos"],
                   layout["version_size"], MUTED, mono=True, styled=True)
-        #ai 끝
+        #[AI] 끝
         self.app.settings_menu.draw(surface)
 
 
@@ -2087,14 +2087,14 @@ class CharacterSelectScene(MenuScene):
     def __init__(self, app):
         # app에 저장된 직업 ID를 복원하고 원본 직업 카드와 설명을 준비합니다.
         super().__init__(app)
-        #ai 시작
+        #[AI: ChatGPT] 시작
         # 이전에 확정한 직업이 있으면 해당 카드 번호를 복원합니다.
         self.selected = 0
         for i, row in enumerate(S.CHARACTER_MENU):
             if row[0] == app.selected_character:
                 self.selected = i
                 break
-        #ai 끝
+        #[AI] 끝
         # 미리보기 대상과 일러스트 전환 직전 프레임
         self.preview = self.selected
         self.illustration_elapsed = S.ILLUSTRATION_FADE
@@ -2103,7 +2103,7 @@ class CharacterSelectScene(MenuScene):
         self.skill_icons = {}
         for row in S.CHARACTER_MENU:
             self.skill_icons[row[0]] = make_skill_icon(row[0])
-        #ai 시작
+        #[AI: ChatGPT] 시작
         # 설명의 줄바꿈 폭은 패널 너비에서 좌우 여백을 뺀 값입니다.
         layout = S.UI_LAYOUT["character_select"]
         text_width = S.SELECT_INFO[2] - layout["text_margin"] * 2
@@ -2112,7 +2112,7 @@ class CharacterSelectScene(MenuScene):
             skill_text = wrap_text(row[5], layout["body_text_size"], text_width)
             traits = wrap_text(row[6], layout["body_text_size"], text_width)
             self.descriptions.append((skill_text, traits))
-        #ai 끝
+        #[AI] 끝
         card = pygame.Rect(layout["card"])
         self.cards = []
         for i, row in enumerate(S.CHARACTER_MENU):
@@ -2126,30 +2126,30 @@ class CharacterSelectScene(MenuScene):
         self.buttons.append(Button(S.SELECT_START, "다음으로", self.choose_round,
                                    skin="character_select/button", accent=True))
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def choose(self, index):
         # 직업 목록의 index 위치를 선택하고 해당 ID를 App에 저장합니다. 반환값은 없습니다.
         self.selected = index
         self.app.selected_character = S.CHARACTER_MENU[index][0]
         play_sound("confirm")
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def go_back(self):
         # 메인 메뉴로 페이드 전환을 요청합니다. 반환값은 없습니다.
         play_sound("back")
         self.app.change_scene(MainMenuScene, fade=True)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def choose_round(self):
         # 현재 직업 ID를 저장하고 라운드 선택 화면으로 전환합니다.
         self.app.selected_character = S.CHARACTER_MENU[self.selected][0]
         play_sound("confirm")
         self.app.change_scene(RoundSelectScene, fade=True)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def handle_event(self, event):
         # ESC로 돌아가고 그 외 입력은 공통 버튼 처리에 맡깁니다.
         # 현재 입력 이벤트의 종류를 확인합니다.
@@ -2157,9 +2157,9 @@ class CharacterSelectScene(MenuScene):
             self.go_back()
         else:
             super().handle_event(event)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def update(self, dt):
         # dt(초)로 버튼과 일러스트 전환을 갱신합니다. 반환값은 없습니다.
         # 미리보기를 갱신하기 전에 메뉴의 공통 버튼 처리를 실행합니다.
@@ -2174,11 +2174,11 @@ class CharacterSelectScene(MenuScene):
             self.preview = preview
             self.illustration_elapsed = 0.0
         self.illustration_elapsed += dt
-    #ai 끝
+    #[AI] 끝
 
     def draw(self, surface):
         # surface에 미리보기, 정보 패널, 직업 버튼을 그립니다. 반환값은 없습니다.
-        #ai 시작
+        #[AI: ChatGPT] 시작
         # 마우스가 가리키는 직업 ID로 일러스트 이미지 경로를 결정합니다.
         key = S.CHARACTER_MENU[self.preview][0]
         rect = self.art_frame.get_rect()
@@ -2200,9 +2200,9 @@ class CharacterSelectScene(MenuScene):
         for i, button in enumerate(self.buttons):
             button.draw(surface, selected=i == self.selected)
         self.draw_selected_character(surface)
-        #ai 끝
+        #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def draw_selected_character(self, surface):
         # 다음 버튼 왼쪽에 확정한 직업의 문장과 이름을 그립니다.
         row = S.CHARACTER_MENU[self.selected]
@@ -2221,9 +2221,9 @@ class CharacterSelectScene(MenuScene):
         draw_text(surface, f"선택된 캐릭터: {name}", (badge.left + layout["badge_text_x"], badge.centery),
                   layout["badge_text_size"], INK,
                   anchor="midleft", bold=True, styled=True)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def draw_info(self, surface):
         # 미리보기 직업의 설명과 특성을 surface의 왼쪽 패널에 그립니다. 반환값은 없습니다.
         key, name, _, _, skill, _, _ = S.CHARACTER_MENU[self.preview]
@@ -2256,10 +2256,10 @@ class CharacterSelectScene(MenuScene):
         for i, line in enumerate(trait_lines):
             draw_text(surface, line, (x + margin, divider + layout["traits_text_gap"] + i * spacing),
                       layout["body_text_size"], INK, styled=True)
-    #ai 끝
+    #[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 class RoundSelectScene(MenuScene):
     # 1~5라운드의 잠금 상태를 표시하고 열린 라운드를 시작합니다.
 
@@ -2290,10 +2290,10 @@ class RoundSelectScene(MenuScene):
         self.buttons.append(self.start)
 
     def can_start_round(self, number):
-        #ai 시작
+        #[AI: ChatGPT] 시작
         # 해당 실행에서 이전 라운드를 성공하면 다음 라운드를 선택할 수 있습니다.
         return number is not None and 1 <= number <= self.app.unlocked_round
-        #ai 끝
+        #[AI] 끝
 
     def choose_round(self, number):
         # 열린 라운드를 확정하고 시작 버튼을 활성화합니다.
@@ -2308,9 +2308,9 @@ class RoundSelectScene(MenuScene):
         if not self.can_start_round(self.selected):
             return
         play_sound("confirm")
-        #ai 시작
+        #[AI: ChatGPT] 시작
         self.app.selected_round = self.selected
-        #ai 끝
+        #[AI] 끝
         self.app.change_scene(PreviewScene, fade=True)
 
     # 뒤로 가기 효과음을 내고 이전 선택 화면으로 돌아갑니다.
@@ -2340,13 +2340,13 @@ class RoundSelectScene(MenuScene):
         draw_image(surface, "common/divider", (panel.centerx - layout["divider_width"] // 2,
                     panel.top + layout["divider_y"], layout["divider_width"], 2))
         
-        #ai 시작
+        #[AI: ChatGPT] 시작
         number = 1
 
         for button in self.rounds:
             self.draw_round_slot(surface, number, button)
             number += 1
-        #ai 끝
+        #[AI] 끝
             
         self.back.draw(surface)
         self.start.draw(surface)
@@ -2395,10 +2395,10 @@ class RoundSelectScene(MenuScene):
             label = '잠김'
         draw_text(surface, label,
                   (rect.centerx, rect.bottom - layout["slot_label_bottom"]), layout["slot_label_size"], number_color, center=True, styled=True)
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 class ShopPanel:
     # 상품 데이터가 없는 상점 레이아웃입니다.
 
@@ -2581,10 +2581,10 @@ class ShopPanel:
         if price is not None:
             draw_text(surface, f"{price} G", (row.right - 22, row.centery), 17,
                       GOLD, bold=True, anchor="midright")
-#ai 끝
+#[AI] 끝
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 class AugmentPanel:
     # 후보 데이터가 없는 증강 선택 레이아웃입니다.
 
@@ -2687,12 +2687,12 @@ class AugmentPanel:
         for index, line in enumerate(lines[:3]):
             draw_text(surface, line, (card.centerx, card.y + 250 + index * 23),
                       17, MUTED, center=True, styled=True)
-#ai 끝
+#[AI] 끝
 
 
 # 게임 진행 화면의 미리보기입니다. 아래 상태는 화면을 확인할 때만 사용합니다.
 
-#ai 시작
+#[AI: ChatGPT] 시작
 class PreviewScene(Scene):
     music_track = "gameplay"
 
@@ -2726,23 +2726,30 @@ class PreviewScene(Scene):
             self.player["last_repair_time"] = -L.REPAIR_COOLTIME
         #[AI] 끝
         #[AI: Claude] 시작
-        # 맵에 남은 돌 칸 목록: 건축가가 F로 주우면 빠지고 다시 생기지 않음
+        # 맵에 남은 돌 칸 목록: 건축가가 F로 주우면 빠지고, 새 웨이브가 시작되면 다시 채움
         self.stones = list(S.PREVIEW_STONE_CELLS)
+        self.stone_wave = 0    # 돌을 마지막으로 채운 웨이브 번호
         #[AI] 끝
         self.elapsed = 0.0
         self.phase = S.PHASE_PREPARE
         self.heli_stage = "idle"
         self.heli_elapsed = 0.0
         self.boarded = False
-        #ai 시작
+        #[AI: ChatGPT] 시작
         self.round_number = app.selected_round
         self.result = None
         self.result_elapsed = 0
-        #ai 끝
+        #[AI] 끝
         self.values = {
+            #[AI: Claude] 시작
+            # 체력은 logic 직업 생성 함수의 health 값
             "hp": self.player["health"], "max_hp": self.player["health"], "xp": 0,
+            #[AI] 끝
             "required_xp": S.PREVIEW_REQUIRED_XP, "level": 1, "wave": 1,
+            #[AI: Claude] 시작
+            # 시작 골드는 config START_GOLD
             "gold": S.START_GOLD, "stones": S.PREVIEW_STONES,
+            #[AI] 끝
             "can_build": self.profile["build_enable"],
         }
         #[AI: Claude] 시작
@@ -2829,24 +2836,24 @@ class PreviewScene(Scene):
 
 
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def has_ending(self):
         # 엔딩이 켜져 있고 미션에 성공했을 때만 라운드 번호를 확인합니다.
         if not S.ending_story or self.result is not True:
             return False
         return self.round_number == S.ROUND_COUNT
-    #ai 끝
+    #[AI] 끝
 
     def show_result(self, success):
         # 결과 화면과 해당 효과음을 확인합니다.
         self.close_panels()
         self.result = success
-        #ai 시작
+        #[AI: ChatGPT] 시작
         self.result_elapsed = 0
         if success and self.round_number < S.ROUND_COUNT:
             next_round = self.round_number + 1
             self.app.unlocked_round = max(self.app.unlocked_round, next_round)
-        #ai 끝
+        #[AI] 끝
         if success:
             play_sound("mission_success")
         else:
@@ -2864,10 +2871,10 @@ class PreviewScene(Scene):
             self.pause.handle_event(event)
             return
         if self.result is not None:
-            #ai 시작
+            #[AI: ChatGPT] 시작
             if self.has_ending():
                 return
-            #ai 끝
+            #[AI] 끝
             if event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_ESCAPE):
                 self.app.change_scene(RoundSelectScene, fade=True)
             return
@@ -3063,6 +3070,12 @@ class PreviewScene(Scene):
             MS.update(self.game, dt, _volume_gain)    # 몬스터 소리 (효과음 볼륨 따라감)
             self.phase = self.game.phase              # 상인은 쉬는 시간에만 보임
             self.values["wave"] = max(1, self.game.wave)
+            #[AI: Claude] 시작
+            # 새 웨이브가 시작되면(웨이브 번호가 바뀌면) 돌을 처음 자리로 다시 채움
+            if self.game.wave != self.stone_wave:
+                self.stone_wave = self.game.wave
+                self.stones = list(S.PREVIEW_STONE_CELLS)
+            #[AI] 끝
             self.values["boss"] = self.game.boss_bar()   # 보스·무리 체력바 (없으면 None)
             # 승패: 지면 결과 화면, 다섯 웨이브를 깨면 헬기가 내려옴 (F로 타면 성공)
             result = L.game_result(self.game, self.values)
@@ -3079,14 +3092,14 @@ class PreviewScene(Scene):
                 self.heli_elapsed = 0
                 play_sound("heli_touchdown")
             elif self.heli_stage == "departing" and self.heli_elapsed >= S.HELI_DEPART_TIME:
-                #ai 시작
+                #[AI: ChatGPT] 시작
                 self.heli_stage = "complete"
                 self.show_result(True)
         elif self.has_ending() and self.app.fade_phase is None:
             self.result_elapsed += dt
             if self.result_elapsed >= S.UI_LAYOUT["story"]["ending_success_seconds"]:
                 self.app.change_scene(EndingPauseScene, fade=True)
-        #ai 끝
+        #[AI] 끝
         #[AI: Claude] 시작
         # 창이 열렸거나 결과 화면이면 몬스터 루프 소리를 끔
         if blocked or self.result is not None:
@@ -3190,17 +3203,17 @@ class PreviewScene(Scene):
             else:
                 image = "mission_fail"
             draw_image(surface, f"game_over/{image}", banner, "fit")
-            #ai 시작
+            #[AI: ChatGPT] 시작
             if not self.has_ending():
                 draw_text(surface, "Enter 또는 Esc · 라운드 선택", (banner.centerx, banner.bottom + layout["notice_gap"]),
                           layout["notice_size"], INK, center=True, bold=True)
-            #ai 끝
-#ai 끝
+            #[AI] 끝
+#[AI] 끝
 
 
 # Pygame 창과 위에서 작성한 화면들의 프레임 루프입니다.
 class App:
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def __init__(self):
         # Pygame 창, 기본 설정, 메인 메뉴와 첫 페이드인을 초기화합니다.
         pygame.init()
@@ -3219,19 +3232,19 @@ class App:
         self.running = True
         # 사용자가 확정한 직업 ID와 페이드가 끝난 후 표시할 씬 생성자
         self.selected_character = None
-        #ai 시작
+        #[AI: ChatGPT] 시작
         self.selected_round = 1
         self.unlocked_round = 1
-        #ai 끝
+        #[AI] 끝
         self.pending_scene = None
         self.fade_phase = "in"
         self.fade_elapsed = 0.0
         self.scene = MainMenuScene(self)
         # 현재 동작에 연결된 소리를 재생합니다.
         play_music(self.scene.music_track)
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def set_fullscreen(self, enabled):
         # 전체 화면 전환에 성공하면 화면 모드 설정을 갱신합니다.
         was_fullscreen = bool(self.window.get_flags() & pygame.FULLSCREEN)
@@ -3247,9 +3260,9 @@ class App:
             return False
         self.preferences["fullscreen"] = enabled
         return True
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def present(self):
         # 비율 고정 영역에 논리 화면을 그린 뒤 창에 표시합니다.
         rect = viewport(self.window.get_size())
@@ -3261,9 +3274,9 @@ class App:
             self.window.fill(S.BLACK)
         self.window.blit(frame, rect)
         pygame.display.flip()
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def change_scene(self, scene, *, fade=False):
         # 즉시 표시할 씬 인스턴스 또는 fade=True인 경우 생성자를 받습니다. 반환값은 없습니다.
         if not fade:
@@ -3278,9 +3291,9 @@ class App:
             self.fade_phase = "out"
             self.fade_elapsed = -S.FADE_DELAY
             play_sound("transition")
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def update_fade(self, dt):
         # 프레임 시간 dt(초)로 페이드를 갱신하고 화면이 어두울 때 씬을 교체합니다.
         if self.fade_phase is None:
@@ -3295,9 +3308,9 @@ class App:
             self.fade_elapsed -= S.FADE_OUT
         elif self.fade_phase == "in" and self.fade_elapsed >= S.FADE_IN:
             self.fade_phase = None
-    #ai 끝
+    #[AI] 끝
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def draw_fade(self):
         # 현재 전환 진행률에 해당하는 PNG 오버레이를 창에 그립니다. 반환값은 없습니다.
         if self.fade_phase is None:
@@ -3324,13 +3337,13 @@ class App:
             opacity = 1 - progress
         if opacity:
             draw_image(self.screen, "common/fade", self.screen.get_rect(), opacity=round(opacity * 255))
-    #ai 끝
+    #[AI] 끝
 
     def quit(self):
         # 메인 루프에 정상 종료를 요청합니다.
         self.running = False
 
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def run(self):
         # 종료 요청까지 입력·씬 갱신·렌더링을 반복합니다.
         while self.running:
@@ -3363,7 +3376,7 @@ class App:
         self.settings_menu.finish_drag()
         pygame.quit()
         sys.exit()
-    #ai 끝
+    #[AI] 끝
 
 
 if __name__ == "__main__":

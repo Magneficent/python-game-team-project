@@ -1,5 +1,5 @@
 # 도우미 함수, IronCrusher, ToxicNest (일반 몬스터 6종 Monster 클래스는 제외) (기획·설계 결정·검수: 몬스터 파트 담당)
-#ai 시작
+#[AI: ChatGPT] 시작
 # 솔로 버전 몬스터 행동 (일반 6종, 철갑 파쇄자, 독성 둥지·분열체)
 # TEAM_PROMPT 규칙: pygame 화면·소리를 모름 (Vector2만 씀), 숫자는 config, 충돌은 원끼리만, 클래스 상속 없음
 # (예외: 거점은 UI의 BASE_HITBOX를 따라 사각형 -> core_gap, touching_core)
@@ -108,7 +108,7 @@ def angle_between(a, b):
     if a.length_squared() == 0 or b.length_squared() == 0:
         return 0
     return abs((a.angle_to(b) + 180) % 360 - 180)
-#ai 끝
+#[AI] 끝
 
 
 # =====================================================================
@@ -197,10 +197,10 @@ class Monster:
         self.hit_t = 0.0
         if self.hp <= 0:
             self.die(game, reward=True)
-        #ai 시작
+        #[AI: ChatGPT] 시작
         else:
             sound(game, self.kind, "hit", self.pos)
-        #ai 끝
+        #[AI] 끝
 
     def die(self, game, reward):
         #죽음 처리. 자폭병은 그 자리에서 폭발, 수송병은 돌격병을 낳음
@@ -212,12 +212,12 @@ class Monster:
         if "arrive" in self.d:
             a = self.d["arrive"]
             spawn_around(game, a["spawn"], self.pos, a["count"], self.radius + S.SPAWN_GAP)
-            #ai 시작
+            #[AI: ChatGPT] 시작
             #거점·벽에 도착해 터짐 / 처치당해 바로 터짐
             sound(game, self.kind, "burst_short" if reward else "burst", self.pos)
         else:
             sound(game, self.kind, "death", self.pos)
-            #ai 끝
+            #[AI] 끝
         game.add_effect("death", Vec(self.pos), kind=self.kind, face=Vec(self.face))
 
     # ---------- 갱신 ----------
@@ -242,9 +242,9 @@ class Monster:
 
         if self.d["target"] == "player":
             goal = game.player.pos
-            #ai 시작
+            #[AI: ChatGPT] 시작
             g = gap(self.pos, self.radius, goal, game.player.radius)
-            #ai 끝
+            #[AI] 끝
         else:
             goal = game.core_pos
             g = core_gap(game, self.pos, self.radius)
@@ -293,9 +293,9 @@ class Monster:
     # ---------- 돌파병 돌진 ----------
     def start_charge(self, game, goal):
         #예고 시작: 멈춰서 준비 모션·소리, 바닥에 돌진 경로
-        #ai 시작
+        #[AI: ChatGPT] 시작
         sound(game, self.kind, "charge_start", self.pos)
-        #ai 끝
+        #[AI] 끝
         self.charge_dir = toward(self.pos, goal) or Vec(self.face)
         self.set_mode("warn")
         self.update_warn(game)
@@ -319,24 +319,24 @@ class Monster:
         if touching(new, self.radius, game.player.pos, game.player.radius):
             game.hurt_player(c["damage"])
             game.push_player(self.charge_dir * c["push"])
-            #ai 시작
+            #[AI: ChatGPT] 시작
             sound(game, self.kind, "charge_impact", new)
-            #ai 끝
+            #[AI] 끝
             self.end_charge()
             return
         wall = wall_at(game, new, self.radius)
         if wall is not None:
             wall.hp -= c["damage"]
-            #ai 시작
+            #[AI: ChatGPT] 시작
             sound(game, self.kind, "charge_impact", new)
-            #ai 끝
+            #[AI] 끝
             self.end_charge()
             return
         if touching_core(game, new, self.radius):
             game.hurt_core(c["damage"])
-            #ai 시작
+            #[AI: ChatGPT] 시작
             sound(game, self.kind, "charge_impact", new)
-            #ai 끝
+            #[AI] 끝
             self.end_charge()
             return
         if out_of_map(new, self.radius):
@@ -352,11 +352,11 @@ class Monster:
         self.set_mode("move")
 
     # ---------- 자폭병 퓨즈 ----------
-    #ai 시작
+    #[AI: ChatGPT] 시작
     def start_fuse(self, game):
         self.set_mode("fuse")
         sound(game, self.kind, "fuse", self.pos)
-    #ai 끝
+    #[AI] 끝
 
     def update_fuse(self, game, dt):
         f = self.d["fuse"]
@@ -368,7 +368,7 @@ class Monster:
             self.die(game, reward=False)
 
 
-#ai 시작
+#[AI: ChatGPT] 시작
 # =====================================================================
 # 철갑 파쇄자
 # =====================================================================
@@ -467,13 +467,13 @@ class IronCrusher:
             self.update_charge(game, dt)
             return
         self.cooldown = max(0.0, self.cooldown - dt)
-#ai 끝
+#[AI] 끝
         if self.mode == "attack": #휘두르는 중: 한 바퀴 끝까지
             if not update_swing(self, game, dt):
                 return
             self.set_mode("move")
 
-        #ai 시작
+        #[AI: ChatGPT] 시작
         p = game.player
         pg = gap(self.pos, self.radius, p.pos, p.radius)
         if self.chase and pg > self.d["lose"]:
@@ -495,17 +495,17 @@ class IronCrusher:
             self.update_warn(game)
             return
         if g <= 0: #닿아서 근접 공격
-        #ai 끝
+        #[AI] 끝
             start_swing(self, "player" if self.chase else "core")
-            #ai 시작
+            #[AI: ChatGPT] 시작
             return
         speed = (self.d["rage_speed"] if self.rage else self.d["speed"]) * S.MONSTER_SPEED_MUL
         new = self.pos + self.face * speed * dt
         wall = wall_at(game, new, self.radius)
         if wall is not None: #걷다가 막히면 벽을 때림 (돌진과 다르게 바로 부수지 않음)
-            #ai 끝
+            #[AI] 끝
             start_swing(self, wall)
-            #ai 시작
+            #[AI: ChatGPT] 시작
             return
         self.pos = new
         self.set_mode("move")
@@ -736,4 +736,4 @@ class ToxicNest:
             if m is not self and getattr(m, "kind", "") == "split" and not m.dead and m.acid_warn is not None:
                 return True
         return False
-            #ai 끝
+            #[AI] 끝
