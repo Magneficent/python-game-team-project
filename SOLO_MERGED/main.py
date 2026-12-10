@@ -2722,6 +2722,7 @@ class PreviewScene(Scene):
             "can_build": self.profile["build_enable"],
         }
         self.field = MapView()
+        self.game.player_blocked = self.field.blocks_player #[몬스터 연결] 넉백·몸 밀림도 맵 장애물에 막힘
         self.hud = HUD()
         self.shop = ShopPanel()
         self.augment = AugmentPanel()

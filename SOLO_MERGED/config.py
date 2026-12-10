@@ -937,14 +937,18 @@ MONSTER_SPEED_MUL = 0.7
 
 # 일반 몬스터 6종. 앞의 3종(runner, chaser, tank)은 팀원 문서의 이름·값 그대로
 #   target: 'core' = 거점으로 감 / 'player' = 플레이어를 쫓아감
-#   dps: 목표에 닿아 있는 동안 초당 피해 (벽에 막히면 벽에도 같은 피해)
+#   dps: 초당 피해. 공격 모션 한 바퀴(ATTACK every초)에 dps x every만큼을 hit_frames(타격 프레임)에 나눠서 줌 (벽도 같음)
 #   charge / fuse / arrive: 이 값이 있는 종류만 그 행동을 함 (돌진 / 자폭 / 도착하면 사라짐)
 MONSTERS = {
-    "runner": {"name": "돌격병", "radius": 0.3, "speed": 2.25, "hp": 20, "dps": 15, "target": "core", "gold": 5},
-    "chaser": {"name": "추적자", "radius": 0.3, "speed": 3, "hp": 30, "dps": 20, "target": "player", "gold": 6},
-    "tank": {"name": "거대병", "radius": 0.55, "speed": 1.25, "hp": 150, "dps": 40, "target": "core", "gold": 15},
+    "runner": {"name": "돌격병", "radius": 0.3, "speed": 2.25, "hp": 20, "dps": 15, "target": "core", "gold": 5,
+               "hit_frames": (4,)}, #두 손 내려치기
+    "chaser": {"name": "추적자", "radius": 0.3, "speed": 3, "hp": 30, "dps": 20, "target": "player", "gold": 6,
+               "hit_frames": (3, 5)}, #할퀴기 + 물기 (한 번에 10씩)
+    "tank": {"name": "거대병", "radius": 0.55, "speed": 1.25, "hp": 150, "dps": 40, "target": "core", "gold": 15,
+             "hit_frames": (3,)}, #훅 펀치
     #돌파형: 플레이어 가까이 가면 직선 돌진, 맞은 플레이어를 밀어냄
     "breaker": {"name": "돌파병", "radius": 0.35, "speed": 2.5, "hp": 60, "dps": 20, "target": "player", "gold": 10,
+                "hit_frames": (3,), #펀치
                 "charge": {"start": 4, #몸 가장자리 사이 거리가 이만큼 안이면 멈추고 돌진 예고
                            "warn": 1.2, "lock": 0.3, #예고 시간 (준비 소리 길이), 마지막 0.3초는 방향 고정
                            "speed": 8, "dist": 8, #돌진 속도, 최대 거리
@@ -963,6 +967,7 @@ SPAWN_GAP = 0.35 #수송병이 죽을 때 돌격병이 나오는 거리 (몸 가
 #철갑 파쇄자 (3웨이브 보스): 방향별 장갑, 예고 돌진, 벽에 부딪히면 기절 + 장갑판 파괴, 장갑판 0장이면 광폭화
 IRON = {
     "name": "철갑 파쇄자", "radius": 1, "hp": 1200, "speed": 1.75, "rage_speed": 2.375, "dps": 30, "gold": 200,
+    "hit_frames": (4,), #근접 펀치
     "detect": 8, "lose": 10, #이 거리 안의 플레이어를 쫓음, 이 거리 밖으로 나가면 놓치고 거점으로
     "charge_start": 6, #대상과의 거리(가장자리 사이)가 이만큼 안이면 멈추고 돌진 예고
     "warn": 2.0, "rage_warn": 1.5, "lock": 0.5, #예고 시간 (솔로 보정 값), 마지막 0.5초는 방향 고정
@@ -1058,13 +1063,31 @@ ELITES = {"horde": {"name": "좀비 무리", "members": {"tank": 2, "breaker": 3
 WARN_TIME = 3.0 #보스·무리 예고 뒤 등장까지
 BOSS_NAMES = {"iron": "철갑 파쇄자", "nest": "독성 둥지"}
 
+# ---------- 근접 공격 모션 ----------
+#닿으면 공격 모션 한 바퀴를 끝까지 휘두르고, 타격 프레임을 지나는 순간 그때 닿아 있는 대상에게만 피해 (멀어졌으면 헛스윙)
+ATTACK = {
+    "every": 1.0, #공격 모션 한 바퀴 (초)
+    "frames": 7, #공격 시트 프레임 수 (zombies 폴더 attack, crusher_attack)
+    "reach": 0.15, #타격 순간 몸 가장자리 사이가 이만큼 안이면 맞음 (몸 충돌로 살짝 떨어져도 맞게)
+}
+
+# ---------- 몸 충돌 (몬스터끼리, 몬스터와 플레이어) ----------
+BODY = {
+    "monster_push": 3.0, #몬스터끼리 겹쳤을 때 밀어내는 최대 속도 (타일/초). 작은 몬스터가 더 많이 밀림
+    "player_push": 1.5, #일반 몬스터가 플레이어를 밀어내는 속도 (플레이어 이동 4보다 작아서 힘주면 지나감)
+    "shove": 2.5, #플레이어가 걷고 있는 몬스터를 밀어내는 속도
+    "slack": 0.02, #플레이어와 몬스터를 떼어 놓을 때 남겨 둘 겹침 (닿아서 공격하는 판정이 유지되게)
+    "heavy": ("iron", "nest", "split"), #보스: 다른 몸에 밀리지 않고, 플레이어는 통과하지 못함
+    "pushable_modes": ("move", "fuse"), #이 상태인 일반 몬스터만 밀림 (공격·돌진 예고·돌진 중에는 버팀)
+}
+
 # ---------- [작성: AI(Claude)] 몬스터 소리 (monster_sound.py) ----------
 MONSTER_SOUNDS = ASSETS / "sounds" / "sfx" / "monster"
 MONSTER_SOUND = {
     "volume": 0.5, #몬스터 효과음 기본 음량 (UI 효과음은 SOUND_VOLUME)
     "near": 8, "far": 18, #플레이어에서 near타일 안은 최대 음량, far타일 밖은 안 들림 (사이는 점점 작게)
     "repeat_gap": 0.06, #같은 파일을 이 초 안에 다시 재생하지 않음 (총알 연사로 피격음이 겹치지 않게)
-    "attack_every": 1.0, #공격 모션 한 번(15프레임) 길이. 붙어 있는 동안 이 간격으로 공격음
+    "attack_every": ATTACK["every"], #공격 모션 한 바퀴 길이 (공격음 간격)
     "attack_gap": 0.3, #같은 종류 공격음끼리 최소 간격 (여러 마리가 동시에 때릴 때 너무 시끄럽지 않게)
     "groan_every": (4.0, 9.0), #몬스터마다 이 범위의 무작위 초마다 신음
     "groan_gap": 0.8, #신음끼리 최소 간격 (여러 마리가 한꺼번에 신음하지 않게)

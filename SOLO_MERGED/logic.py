@@ -82,8 +82,62 @@ class Game:
         #넉백: 벽·맵 밖으로는 밀리지 않음. UI와 같은 Vector2를 쓰므로 바꿔 끼우지 않고 값만 바꿈
         new = self.player.pos + v
         M.clamp_to_map(new, self.player.radius)
-        if M.wall_at(self, new, self.player.radius) is None:
+        blocked = getattr(self, "player_blocked", None) #UI 맵 장애물 판정 (UI가 넣어 줌. 시험에서는 없음)
+        if M.wall_at(self, new, self.player.radius) is None and not (blocked and blocked(new)):
             self.player.pos.update(new)
+
+    # ---------- 몸 충돌 ----------
+    def pushable(self, m):
+        #걷거나 퓨즈 중인 일반 몬스터만 밀림
+        return m.kind not in S.BODY["heavy"] and m.mode in S.BODY["pushable_modes"]
+
+    def shove_monster(self, m, v):
+        #몬스터를 v만큼 옮김. 벽 안·맵 밖·거점 안으로는 밀리지 않음
+        new = m.pos + v
+        M.clamp_to_map(new, m.radius)
+        if M.wall_at(self, new, m.radius) is not None:
+            return
+        if M.touching_core(self, new, m.radius) and not M.touching_core(self, m.pos, m.radius):
+            return
+        m.pos = new
+
+    def separate_bodies(self, dt):
+        #1) 몬스터끼리 겹치면 서로 밀어냄 2) 플레이어와 몬스터 (보스는 통과 못 함, 일반 몬스터는 살짝 밀림)
+        b = S.BODY
+        bodies = [m for m in self.monsters if not m.dead]
+        for i, a in enumerate(bodies):
+            for c in bodies[i + 1:]:
+                d = c.pos - a.pos
+                dist = d.length()
+                over = a.radius + c.radius - dist
+                if over <= 0:
+                    continue
+                wa = 1 / a.radius ** 2 if self.pushable(a) else 0.0 #작을수록 가벼움
+                wc = 1 / c.radius ** 2 if self.pushable(c) else 0.0
+                if wa + wc == 0:
+                    continue
+                n = d / dist if dist > 1e-6 else Vec(1, 0).rotate(i * 137.5) #같은 자리면 아무 방향으로
+                move = min(over, b["monster_push"] * dt)
+                if wa:
+                    self.shove_monster(a, -n * move * wa / (wa + wc))
+                if wc:
+                    self.shove_monster(c, n * move * wc / (wa + wc))
+        p = self.player
+        for m in bodies:
+            d = p.pos - m.pos
+            dist = d.length()
+            over = p.radius + m.radius - b["slack"] - dist
+            if over <= 0:
+                continue
+            n = d / dist if dist > 1e-6 else (-m.face if m.face.length_squared() else Vec(1, 0))
+            if m.kind in b["heavy"]:
+                self.push_player(n * over) #보스 몸은 통과 못 함
+                continue
+            moved = 0.0
+            if self.pushable(m):
+                moved = min(over / 2, b["shove"] * dt)
+                self.shove_monster(m, -n * moved)
+            self.push_player(n * min(over - moved, b["player_push"] * dt))
 
     def hurt_core(self, amount):
         if not self.god:
@@ -144,6 +198,7 @@ class Game:
         for m in list(self.monsters): #[몬스터 연결] 몬스터가 새 몬스터를 넣을 수 있어서 복사본으로 돎
             if not m.dead:
                 m.update(self, dt)
+        self.separate_bodies(dt)
 
         for b in self.bullets: #[몬스터 연결] 총알 -> 몬스터 (can_hit이 False면 지나감)
             b.pos += b.vel * dt

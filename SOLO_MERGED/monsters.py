@@ -110,6 +110,50 @@ def angle_between(a, b):
 
 
 # =====================================================================
+# 근접 공격 모션: 한 바퀴를 끝까지 휘두르고, 타격 프레임에서 한 대씩 (일반 몬스터·철갑 파쇄자가 같이 씀)
+# =====================================================================
+def start_swing(m, target):
+    #target: "player" / "core" / 벽
+    m.swing_target = target
+    m.set_mode("attack")
+
+
+def swing_gap(game, m, target):
+    #휘두르는 대상과의 거리 (부서진 벽이면 None)
+    if target == "player":
+        return gap(m.pos, m.radius, game.player.pos, game.player.radius)
+    if target == "core":
+        return core_gap(game, m.pos, m.radius)
+    if target.hp <= 0:
+        return None
+    return gap(m.pos, m.radius, target.pos, S.WALL_RADIUS)
+
+
+def update_swing(m, game, dt):
+    #공격 중 매 프레임. 타격 프레임을 지나면 피해. 한 바퀴가 끝나면 True (다시 쫓아갈지 판단)
+    a = S.ATTACK
+    every = a["every"]
+    target = m.swing_target
+    goal = game.player.pos if target == "player" else game.core_pos if target == "core" else target.pos
+    m.face = toward(m.pos, goal) or m.face
+    frames = m.d["hit_frames"]
+    damage = m.d["dps"] * every / len(frames)
+    t0, t1 = m.mode_t - dt, m.mode_t
+    for f in frames:
+        at = f / a["frames"] * every
+        if t0 < at <= t1:
+            g = swing_gap(game, m, target)
+            if g is not None and g <= a["reach"]: #그 순간 닿아 있을 때만
+                if target == "player":
+                    game.hurt_player(damage)
+                elif target == "core":
+                    game.hurt_core(damage)
+                else:
+                    target.hp -= damage
+    return t1 >= every
+
+
+# =====================================================================
 # 일반 몬스터 6종 (종류별 차이는 config.MONSTERS 표의 값으로만 나눔)
 # =====================================================================
 class Monster:
@@ -185,6 +229,10 @@ class Monster:
         if self.mode == "charge":
             self.update_charge(game, dt)
             return
+        if self.mode == "attack": #휘두르는 중: 한 바퀴 끝까지
+            if not update_swing(self, game, dt):
+                return
+            self.set_mode("move")
 
         if self.d["target"] == "player":
             goal = game.player.pos
@@ -208,11 +256,7 @@ class Monster:
                 game.hurt_core(self.d["arrive"]["core_damage"])
                 self.die(game, reward=False)
                 return
-            self.set_mode("attack")
-            if self.d["target"] == "player":
-                game.hurt_player(self.d["dps"] * dt)
-            else:
-                game.hurt_core(self.d["dps"] * dt)
+            start_swing(self, self.d["target"])
             return
 
         wall = self.step(game, goal, self.d["speed"] * S.MONSTER_SPEED_MUL * dt)
@@ -224,9 +268,7 @@ class Monster:
                 self.fuse_target = Vec(wall.pos)
                 self.start_fuse(game)
             else:
-                self.set_mode("attack")
-                self.face = toward(self.pos, wall.pos) or self.face
-                wall.hp -= self.d["dps"] * dt
+                start_swing(self, wall)
         else:
             self.set_mode("move")
 
@@ -406,6 +448,10 @@ class IronCrusher:
             self.update_charge(game, dt)
             return
         self.cooldown = max(0.0, self.cooldown - dt)
+        if self.mode == "attack": #휘두르는 중: 한 바퀴 끝까지
+            if not update_swing(self, game, dt):
+                return
+            self.set_mode("move")
 
         p = game.player
         pg = gap(self.pos, self.radius, p.pos, p.radius)
@@ -428,18 +474,13 @@ class IronCrusher:
             self.update_warn(game)
             return
         if g <= 0: #닿아서 근접 공격
-            self.set_mode("attack")
-            if self.chase:
-                game.hurt_player(self.d["dps"] * dt)
-            else:
-                game.hurt_core(self.d["dps"] * dt)
+            start_swing(self, "player" if self.chase else "core")
             return
         speed = (self.d["rage_speed"] if self.rage else self.d["speed"]) * S.MONSTER_SPEED_MUL
         new = self.pos + self.face * speed * dt
         wall = wall_at(game, new, self.radius)
         if wall is not None: #걷다가 막히면 벽을 때림 (돌진과 다르게 바로 부수지 않음)
-            self.set_mode("attack")
-            wall.hp -= self.d["dps"] * dt
+            start_swing(self, wall)
             return
         self.pos = new
         self.set_mode("move")

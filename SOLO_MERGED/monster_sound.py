@@ -52,13 +52,17 @@ LOOPS = [
 # 효과음 안의 타격 시각을 새 애니메이션(zombies 폴더, README의 이벤트 프레임)에 맞춤
 #   (종류, 동작) -> (화면에서 그 일이 보이는 시각, 효과음 안에서 그 소리가 나는 시각) 초
 #   앞이 크면 재생을 그만큼 미루고, 뒤가 크면 파일 앞부분을 그만큼 건너뛰고 재생
-_EVERY = S.MONSTER_SOUND["attack_every"] #공격 모션 한 바퀴 (attack 7프레임을 이 시간에 재생)
+def _hit(d):
+    #공격 모션에서 (마지막) 타격 프레임이 보이는 시각. 피해도 이 프레임에 들어감 (config hit_frames)
+    return d["hit_frames"][-1] / S.ATTACK["frames"] * S.ATTACK["every"]
+
+
 SYNC = {
-    ("runner", "attack"): (4 / 7 * _EVERY, 0.48), #두 손 내려치기: 타격 프레임 4
-    ("chaser", "attack"): (5 / 7 * _EVERY, 0.48), #물기 프레임 5에 맞춤 (할퀴기 3은 약 0.05초 차이)
-    ("tank", "attack"): (3 / 7 * _EVERY, 0.52), #훅 펀치: 타격 프레임 3
-    ("breaker", "attack"): (3 / 7 * _EVERY, 0.5), #펀치: 타격 프레임 3
-    ("iron", "attack"): (4 / 7 * _EVERY, 0.5), #근접 펀치: 타격 프레임 4
+    ("runner", "attack"): (_hit(S.MONSTERS["runner"]), 0.48), #두 손 내려치기
+    ("chaser", "attack"): (_hit(S.MONSTERS["chaser"]), 0.48), #물기에 맞춤 (할퀴기는 약 0.05초 차이)
+    ("tank", "attack"): (_hit(S.MONSTERS["tank"]), 0.52), #훅 펀치
+    ("breaker", "attack"): (_hit(S.MONSTERS["breaker"]), 0.5), #펀치
+    ("iron", "attack"): (_hit(S.IRON), 0.5), #근접 펀치
     ("transport", "burst"): (4 / 8 * S.EFFECT_TIME["death"], 0.55), #사망 모션 8프레임 중 4에서 터짐
     ("transport", "burst_short"): (4 / 8 * S.EFFECT_TIME["death"], 0.49),
     ("nest", "split"): (5 / 8 * S.EFFECT_TIME["nest_death"], 1.3), #사망 모션 5에서 갈라짐 (모션 시간을 소리에 맞춰 둠)
@@ -185,7 +189,7 @@ def update(game, dt, gain):
         #공격음: 공격 모션이 시작될 때와 모션이 한 바퀴 돌 때마다
         if m.kind in ATTACK_KINDS and m.mode == "attack":
             cycle = int(m.mode_t / cfg["attack_every"])
-            if st["mode"] != "attack" or cycle != st["cycle"]:
+            if st["mode"] != "attack" or cycle != st["cycle"] or m.mode_t < st["t"]: #새로 휘두르기 시작
                 play(game, m.kind, "attack", m.pos, gain)
             st["cycle"] = cycle
         #신음: 걷는 동안 몬스터마다 몇 초에 한 번, 여러 마리가 겹치지 않게

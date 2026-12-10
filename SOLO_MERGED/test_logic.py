@@ -31,7 +31,7 @@ class BasicTest(unittest.TestCase):
         g = new_game()
         g.spawn_monster("runner", g.core_pos + Vec(5, 0))
         run(g, 3)
-        self.assertLess(g.core_hp, S.CORE_HP) #닿아서 초당 피해
+        self.assertLess(g.core_hp, S.CORE_HP) #닿아서 공격 모션으로 때림
 
     def test_chaser_follows_player(self):
         g = new_game()
@@ -49,6 +49,7 @@ class BasicTest(unittest.TestCase):
         self.assertLess(g.walls[0].hp, S.WALL_HP)
         run(g, 6)
         self.assertEqual(g.walls, []) #벽을 부수고
+        run(g, 2)
         self.assertLess(g.core_hp, S.CORE_HP) #거점까지 감
 
     def test_no_wall_on_core(self):
@@ -306,6 +307,116 @@ class WaveTest(unittest.TestCase):
             self.assertIn("스테이지 {} 클리어".format(stage), g.notice)
             self.assertEqual(seen, bosses[stage], stage)
             self.assertTrue(all(w == 5 for w in boss_wave.values()), (stage, boss_wave)) #보스는 5웨이브에만
+
+
+class SwingTest(unittest.TestCase):
+    #근접 공격 모션 시험: 타격 프레임에서만 피해, 멀어지면 헛스윙
+    def touch_player(self, g, kind):
+        g.god = False
+        g.player.pos.update(10, 10)
+        return g.spawn_monster(kind, g.player.pos + Vec(g.player.radius + S.MONSTERS[kind]["radius"] - 0.01, 0))
+
+    def test_damage_only_on_hit_frame(self):
+        g = new_game()
+        m = self.touch_player(g, "runner")
+        m.d = dict(m.d, target="player") #플레이어를 때리게 해서 확인
+        hit_at = S.MONSTERS["runner"]["hit_frames"][0] / S.ATTACK["frames"] * S.ATTACK["every"]
+        run(g, hit_at - 0.05)
+        self.assertEqual(m.mode, "attack")
+        self.assertEqual(g.player.hp, PLAYER_HP) #타격 프레임 전에는 안 맞음
+        run(g, 0.1)
+        self.assertAlmostEqual(g.player.hp, PLAYER_HP - S.MONSTERS["runner"]["dps"] * S.ATTACK["every"])
+
+    def test_chaser_hits_twice_per_swing(self):
+        g = new_game()
+        self.touch_player(g, "chaser")
+        run(g, S.ATTACK["every"] - 0.02)
+        dps = S.MONSTERS["chaser"]["dps"]
+        self.assertAlmostEqual(g.player.hp, PLAYER_HP - dps * S.ATTACK["every"]) #할퀴기 + 물기, 합치면 초당 피해와 같음
+
+    def test_step_away_to_dodge(self):
+        g = new_game()
+        m = self.touch_player(g, "tank")
+        m.d = dict(m.d, target="player")
+        run(g, 0.2)
+        g.player.pos.update(13, 10) #휘두르는 동안 피함
+        run(g, 0.4)
+        self.assertEqual(g.player.hp, PLAYER_HP) #헛스윙
+        self.assertEqual(m.mode, "attack") #그래도 한 바퀴는 끝까지 휘두름
+
+    def test_iron_punch_on_hit_frame(self):
+        g = new_game()
+        g.player.pos.update(10, 10)
+        boss = g.spawn_boss("iron", g.player.pos + Vec(g.player.radius + S.IRON["radius"] - 0.01, 0))
+        boss.cooldown = 99 #돌진 말고 근접 공격만
+        run(g, S.IRON["hit_frames"][0] / S.ATTACK["frames"] * S.ATTACK["every"] - 0.05)
+        self.assertEqual(g.player.hp, PLAYER_HP)
+        run(g, 0.1)
+        self.assertAlmostEqual(g.player.hp, PLAYER_HP - S.IRON["dps"] * S.ATTACK["every"])
+
+
+class BodyTest(unittest.TestCase):
+    #몸 충돌 시험
+    def test_monsters_spread_apart(self):
+        g = new_game()
+        g.god = True
+        a = g.spawn_monster("runner", Vec(10, 10))
+        b = g.spawn_monster("runner", Vec(10, 10))
+        run(g, 0.5)
+        self.assertGreaterEqual(a.pos.distance_to(b.pos), a.radius + b.radius - 0.05) #같은 자리에서 나와도 떨어짐
+
+    def test_small_monster_moves_more(self):
+        g = new_game()
+        g.god = True
+        tank = g.spawn_monster("tank", Vec(10, 10))
+        runner = g.spawn_monster("runner", Vec(10.3, 10))
+        t0, r0 = Vec(tank.pos), Vec(runner.pos)
+        g.separate_bodies(DT)
+        self.assertGreater(runner.pos.distance_to(r0), tank.pos.distance_to(t0))
+
+    def test_attacking_monster_holds_ground(self):
+        g = new_game()
+        g.god = True
+        g.player.pos.update(10, 10)
+        m = g.spawn_monster("chaser", Vec(10.6, 10))
+        modes = set()
+        for _ in range(60):
+            run(g, DT)
+            modes.add(m.mode)
+        self.assertEqual(modes, {"attack"}) #밀려서 공격이 끊기지 않음
+        self.assertLess(m.pos.distance_to(g.player.pos), m.radius + g.player.radius) #닿아 있음
+
+    def test_player_pushed_out_of_monster_slowly(self):
+        g = new_game()
+        g.god = True
+        g.player.pos.update(10, 10)
+        m = g.spawn_monster("runner", Vec(10.1, 10))
+        m.set_mode("attack") #공격 중이라 버팀 -> 플레이어만 밀림
+        start = Vec(g.player.pos)
+        g.separate_bodies(DT)
+        self.assertLessEqual(g.player.pos.distance_to(start), S.BODY["player_push"] * DT + 1e-6) #한 번에 다 밀리지 않음
+        self.assertEqual(m.pos, Vec(10.1, 10))
+
+    def test_boss_body_blocks_player(self):
+        g = new_game()
+        g.god = True
+        g.player.pos.update(10, 10)
+        boss = g.spawn_boss("iron", Vec(10.5, 10))
+        g.separate_bodies(DT)
+        self.assertGreaterEqual(boss.pos.distance_to(g.player.pos),
+                                boss.radius + g.player.radius - S.BODY["slack"] - 1e-6) #한 번에 밖으로
+        self.assertEqual(boss.pos, Vec(10.5, 10)) #보스는 안 밀림
+
+    def test_monster_not_pushed_into_wall(self):
+        g = new_game()
+        g.god = True
+        g.build_wall(Vec(10.5, 10.5))
+        wall = g.walls[0]
+        a = g.spawn_monster("runner", wall.pos + Vec(S.WALL_RADIUS + 0.31, 0))
+        g.spawn_monster("runner", a.pos + Vec(0.2, 0)) #벽 쪽으로 밀어냄
+        for _ in range(30):
+            g.separate_bodies(DT)
+        self.assertIsNone(M.wall_at(g, a.pos, a.radius))
 
 
 if __name__ == "__main__":
