@@ -15,3 +15,6 @@
 
 ## 남은 일
 - GitHub PR #14에서 Merge
+
+## 추가 (같은 날)
+- 사용자 요청으로 `GitHub_입문_가이드.md`를 병합 전 feature/pewpew(3b1c681) 내용 그대로 되살림
