@@ -1,0 +1,181 @@
+﻿폴더,파일,설명
+zombie_basic,base_melee_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,base_melee_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,base_melee_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,base_melee_hit_1.wav,피격 (변형 2개)
+zombie_basic,base_melee_hit_2.wav,피격 (변형 2개)
+zombie_basic,base_melee_death_1.wav,사망 (변형 2개)
+zombie_basic,base_melee_death_2.wav,사망 (변형 2개)
+zombie_basic,base_melee_attack_1.wav,"두 손 내려치기, 타격은 0.48초"
+zombie_basic,base_melee_attack_2.wav,"두 손 내려치기, 타격은 0.48초"
+zombie_basic,base_ranged_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,base_ranged_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,base_ranged_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,base_ranged_hit_1.wav,피격 (변형 2개)
+zombie_basic,base_ranged_hit_2.wav,피격 (변형 2개)
+zombie_basic,base_ranged_death_1.wav,사망 (변형 2개)
+zombie_basic,base_ranged_death_2.wav,사망 (변형 2개)
+zombie_basic,base_ranged_attack_1.wav,"콘크리트 덩어리 던지기, 손에서 떠나는 시점 0.4초"
+zombie_basic,base_ranged_attack_2.wav,"콘크리트 덩어리 던지기, 손에서 떠나는 시점 0.4초"
+zombie_basic,concrete_chunk_fly.wav,덩어리가 날아가는 소리(회전하며 웅웅)
+zombie_basic,concrete_chunk_hit_1.wav,덩어리 착탄·부서짐
+zombie_basic,concrete_chunk_hit_2.wav,덩어리 착탄·부서짐
+zombie_basic,player_melee_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,player_melee_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,player_melee_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,player_melee_hit_1.wav,피격 (변형 2개)
+zombie_basic,player_melee_hit_2.wav,피격 (변형 2개)
+zombie_basic,player_melee_death_1.wav,사망 (변형 2개)
+zombie_basic,player_melee_death_2.wav,사망 (변형 2개)
+zombie_basic,player_melee_attack_1.wav,할퀴며 달려들기(0.25) + 물기(0.48)
+zombie_basic,player_melee_attack_2.wav,할퀴며 달려들기(0.25) + 물기(0.48)
+zombie_basic,player_ranged_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,player_ranged_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,player_ranged_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_basic,player_ranged_hit_1.wav,피격 (변형 2개)
+zombie_basic,player_ranged_hit_2.wav,피격 (변형 2개)
+zombie_basic,player_ranged_death_1.wav,사망 (변형 2개)
+zombie_basic,player_ranged_death_2.wav,사망 (변형 2개)
+zombie_basic,player_ranged_attack_1.wav,"들이마시고 산성 침 뱉기, 발사 0.52초"
+zombie_basic,player_ranged_attack_2.wav,"들이마시고 산성 침 뱉기, 발사 0.52초"
+zombie_basic,acid_glob_fly.wav,산성 침이 날아가는 소리
+zombie_basic,acid_glob_hit_1.wav,착탄 + 지글지글
+zombie_basic,acid_glob_hit_2.wav,착탄 + 지글지글
+zombie_base_attack,armored_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,armored_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,armored_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,armored_hit_1.wav,피격 (변형 2개)
+zombie_base_attack,armored_hit_2.wav,피격 (변형 2개)
+zombie_base_attack,armored_death_1.wav,사망 (변형 2개)
+zombie_base_attack,armored_death_2.wav,사망 (변형 2개)
+zombie_base_attack,armored_attack_1.wav,"훅 펀치(장비 덜컥 + 묵직한 타격), 타격 0.52초"
+zombie_base_attack,armored_attack_2.wav,"훅 펀치(장비 덜컥 + 묵직한 타격), 타격 0.52초"
+zombie_base_attack,armored_hit_metal_1.wav,장갑형 피격: 총알이 철판에 맞는 둔탁한 소리(방어력 높을 때 일반 피격음 대신)
+zombie_base_attack,armored_hit_metal_2.wav,장갑형 피격: 총알이 철판에 맞는 둔탁한 소리(방어력 높을 때 일반 피격음 대신)
+zombie_base_attack,armored_footsteps_loop.wav,무거운 걸음 루프 [루프]
+zombie_base_attack,transport_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,transport_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,transport_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,transport_hit_1.wav,피격 (변형 2개)
+zombie_base_attack,transport_hit_2.wav,피격 (변형 2개)
+zombie_base_attack,transport_death_1.wav,사망 (변형 2개)
+zombie_base_attack,transport_death_2.wav,사망 (변형 2개)
+zombie_base_attack,transport_run_loop.wav,빠르게 뛰는 발소리 + 출렁이는 뱃속 [루프]
+zombie_base_attack,transport_burst.wav,"거점 도달 특수 모션: 부풀어 오르다 터짐, 터지는 시점 0.55초 (특수·사망 공용)"
+zombie_base_attack,transport_burst_short.wav,처치당해 바로 터질 때(짧은 버전)
+zombie_base_attack,artillery_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,artillery_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,artillery_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,artillery_hit_1.wav,피격 (변형 2개)
+zombie_base_attack,artillery_hit_2.wav,피격 (변형 2개)
+zombie_base_attack,artillery_death_1.wav,사망 (변형 2개)
+zombie_base_attack,artillery_death_2.wav,사망 (변형 2개)
+zombie_base_attack,artillery_fire.wav,"포자 주머니가 부풀다 쏘는 소리, 발사 0.48초"
+zombie_base_attack,spore_bomb_fly.wav,포자탄 비행(떨어지는 휘파람)
+zombie_base_attack,spore_bomb_explode_1.wav,포자탄 착탄 폭발
+zombie_base_attack,spore_bomb_explode_2.wav,포자탄 착탄 폭발
+zombie_base_attack,sniper_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,sniper_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,sniper_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_base_attack,sniper_hit_1.wav,피격 (변형 2개)
+zombie_base_attack,sniper_hit_2.wav,피격 (변형 2개)
+zombie_base_attack,sniper_death_1.wav,사망 (변형 2개)
+zombie_base_attack,sniper_death_2.wav,사망 (변형 2개)
+zombie_base_attack,sniper_attack.wav,조준 → 충전(점점 높아지는 소리) → 뼈 가시 발사(1.2초)
+zombie_base_attack,bone_spike_fly.wav,뼈 가시가 스치는 소리
+zombie_base_attack,bone_spike_hit_1.wav,뼈 가시 착탄
+zombie_base_attack,bone_spike_hit_2.wav,뼈 가시 착탄
+zombie_player_attack,bomber_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,bomber_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,bomber_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,bomber_hit_1.wav,피격 (변형 2개)
+zombie_player_attack,bomber_hit_2.wav,피격 (변형 2개)
+zombie_player_attack,bomber_death_1.wav,사망 (변형 2개)
+zombie_player_attack,bomber_death_2.wav,사망 (변형 2개)
+zombie_player_attack,bomber_run_loop.wav,빠르게 달려오는 소리 [루프]
+zombie_player_attack,bomber_fuse_2s.wav,퓨즈 2초: 지글거림 + 점점 빨라지는 맥박 (자폭 직전까지)
+zombie_player_attack,bomber_explosion_1.wav,자폭·처치 시 폭발 (샘플 05와 같은 계열)
+zombie_player_attack,bomber_explosion_2.wav,자폭·처치 시 폭발 (샘플 05와 같은 계열)
+zombie_player_attack,charger_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,charger_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,charger_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,charger_hit_1.wav,피격 (변형 2개)
+zombie_player_attack,charger_hit_2.wav,피격 (변형 2개)
+zombie_player_attack,charger_death_1.wav,사망 (변형 2개)
+zombie_player_attack,charger_death_2.wav,사망 (변형 2개)
+zombie_player_attack,charger_attack_1.wav,"펀치, 타격 0.5초"
+zombie_player_attack,charger_attack_2.wav,"펀치, 타격 0.5초"
+zombie_player_attack,charger_charge_start.wav,돌진 준비: 콧김 + 발 긁기 + 포효
+zombie_player_attack,charger_charge_loop.wav,돌진 중 쿵쿵 달리는 소리 [루프]
+zombie_player_attack,charger_charge_impact.wav,돌진이 플레이어·구조물에 부딪힘
+zombie_player_attack,gunner_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,gunner_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,gunner_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,gunner_hit_1.wav,피격 (변형 2개)
+zombie_player_attack,gunner_hit_2.wav,피격 (변형 2개)
+zombie_player_attack,gunner_death_1.wav,사망 (변형 2개)
+zombie_player_attack,gunner_death_2.wav,사망 (변형 2개)
+zombie_player_attack,gunner_fire_loop.wav,"연사 루프 (0.1초 간격, 3초 동안 반복 재생) [루프]"
+zombie_player_attack,gunner_fire_single.wav,단발 (aspd에 맞춰 직접 재생할 때)
+zombie_player_attack,gunner_fire_end.wav,연사 끝(마지막 발 + 탄피)
+zombie_player_attack,bullet_hit_1.wav,탄 착탄 (3번은 도탄)
+zombie_player_attack,bullet_hit_2.wav,탄 착탄 (3번은 도탄)
+zombie_player_attack,bullet_hit_3.wav,탄 착탄 (3번은 도탄)
+zombie_player_attack,sludge_groan_1.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,sludge_groan_2.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,sludge_groan_3.wav,이동·대기 중 가끔 재생하는 신음 (변형 3개)
+zombie_player_attack,sludge_hit_1.wav,피격 (변형 2개)
+zombie_player_attack,sludge_hit_2.wav,피격 (변형 2개)
+zombie_player_attack,sludge_death_1.wav,사망 (변형 2개)
+zombie_player_attack,sludge_death_2.wav,사망 (변형 2개)
+zombie_player_attack,sludge_breath.wav,방호복 마스크 숨소리 (이동 중 가끔)
+zombie_player_attack,sludge_attack.wav,"오염물을 퍼서 던지기, 손에서 떠나는 시점 0.6초"
+zombie_player_attack,sludge_glob_fly.wav,슬러지 비행
+zombie_player_attack,sludge_puddle_spawn.wav,착탄하며 장판 생성
+zombie_player_attack,sludge_puddle_loop.wav,"장판 유지 중 보글보글 (6초 동안 반복, 작게 깔기) [루프]"
+zombie_player_attack,sludge_glob_hit_structure.wav,구조물에 맞아 장판 없이 튀김
+boss/warship,warship_roar.wav,등장·위협 포효 (아주 낮고 큼)
+boss/warship,warship_move_loop.wav,다리 6개로 기어가는 진격 루프 [루프]
+boss/warship,warship_stagger.wav,구조물 파괴 + 경직 신음
+boss/warship,warship_hit.wav,본체 피격(크고 둔탁)
+boss/warship,warship_death.wav,다리가 꺾이며 쓰러짐 → 바람 빠짐 → 터짐
+boss/warship,warship_cannon_fire.wav,"포격포 발사, 발사 0.38초 (포격형보다 크고 낮음)"
+boss/warship,warship_turret_fire_loop.wav,요격 포탑 연사 루프(뼈 파편 다다닥) [루프]
+boss/warship,warship_turret_hit.wav,요격 포탑 피격(뼈를 치는 딱딱한 소리)
+boss/warship,warship_turret_disabled.wav,무력화: 힘 빠지는 소리 + 지글지글
+boss/warship,warship_turret_recover.wav,무력화에서 복구
+boss/warship,warship_turret_death.wav,요격 포탑 사망(포신 부러짐 → 터짐)
+boss/warship,warship_cannon_death.wav,포격포 사망
+boss/toxic_nest,nest_emerge.wav,등장(약 2초 애니메이션): 땅 울림 → 아스팔트 깨짐(1.1초) → 솟아오름 → 낮은 울음
+boss/toxic_nest,nest_move_loop.wav,촉수로 미끄러지는 질척한 이동 루프 [루프]
+boss/toxic_nest,nest_groan.wav,둥지 울음(가끔)
+boss/toxic_nest,nest_acid_telegraph_2s.wav,산성 분출 예고 2초(점점 끓어오름)
+boss/toxic_nest,nest_acid_spray.wav,산성 분출(쏴아 + 지글)
+boss/toxic_nest,nest_summon.wav,자폭형 소환(꿀렁 → 3마리 튀어나옴 0.8~1.0초)
+boss/toxic_nest,nest_stagger.wav,구조물 파괴 경직
+boss/toxic_nest,nest_hit.wav,둥지 피격
+boss/toxic_nest,nest_split.wav,분열(사망): 비명 → 찢어짐 → 둘로 터짐(1.3초)
+boss/toxic_nest,split_spawn.wav,분열체 등장
+boss/toxic_nest,split_move_loop.wav,분열체 이동 루프(더 빠름) [루프]
+boss/toxic_nest,split_acid_spray.wav,분열체 산성 분출
+boss/toxic_nest,split_hit.wav,분열체 피격
+boss/toxic_nest,split_fuse_2s.wav,분열체 퓨즈 2초(자폭형보다 낮고 무거움)
+boss/toxic_nest,split_explosion.wav,분열체 자폭(반경 2.5타일)
+boss/iron_crusher,crusher_roar.wav,포효 (샘플 07)
+boss/iron_crusher,crusher_footsteps_loop.wav,쿵쿵 걷는 루프(장비 덜컥) [루프]
+boss/iron_crusher,crusher_punch_1.wav,"근접 펀치, 타격 0.5초"
+boss/iron_crusher,crusher_punch_2.wav,"근접 펀치, 타격 0.5초"
+boss/iron_crusher,crusher_charge_telegraph.wav,돌진 예고 1.5초: 콧김 + 발 긁기 + 포효
+boss/iron_crusher,crusher_charge_loop.wav,돌진 중 질주 루프 [루프]
+boss/iron_crusher,crusher_impact_structure.wav,돌진이 구조물에 부딪힘 (샘플 08)
+boss/iron_crusher,crusher_impact_base.wav,돌진이 거점에 부딪힘(더 크고 울림 김)
+boss/iron_crusher,crusher_impact_wall.wav,맵 경계에 부딪힘
+boss/iron_crusher,crusher_impact_player.wav,돌진이 플레이어를 들이받음
+boss/iron_crusher,crusher_stun.wav,기절: 띵~ 하는 귀울림 + 멍한 신음
+boss/iron_crusher,crusher_hit_plate_1.wav,정면 장갑판에 맞음: 두꺼운 철판에 총알이 박히는 둔탁한 소리
+boss/iron_crusher,crusher_hit_plate_2.wav,정면 장갑판에 맞음: 두꺼운 철판에 총알이 박히는 둔탁한 소리
+boss/iron_crusher,crusher_hit_body_1.wav,측면·후면·기절 중 피격(둔탁)
+boss/iron_crusher,crusher_hit_body_2.wav,측면·후면·기절 중 피격(둔탁)
+boss/iron_crusher,crusher_plate_break.wav,장갑판 깨짐
+boss/iron_crusher,crusher_berserk.wav,광폭화 돌입: 긴 포효 + 김 빠지는 소리
+boss/iron_crusher,crusher_death.wav,사망: 꺼지는 포효 → 쿵 쓰러짐(1.2초)
