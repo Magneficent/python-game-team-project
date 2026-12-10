@@ -175,7 +175,7 @@ class Attacker:
 
    def attacker_crash(player, enemy):
     """공격가와 적의 충돌 여부를 확인한다."""
-
+    #AI 시작
     dx = player["player_x"] - enemy["x"]
     dy = player["player_y"] - enemy["y"]
 
@@ -185,7 +185,7 @@ class Attacker:
         return True
 
     return False
-
+    #AI 끝
    def take_heal(player, heal):
         """공격가의 체력을 증가시킨다."""
         new_health = player["player_health"] + heal
@@ -202,7 +202,7 @@ class Attacker:
         """WASD 이동, 대각선 속도 보정, 화면 경계 제한."""
         move_x = int(keys[pygame.K_d]) - int(keys[pygame.K_a])
         move_y = int(keys[pygame.K_s]) - int(keys[pygame.K_w])
-
+        #AI 시작
         move_length = math.hypot(move_x, move_y)
 
         if move_length > 0:
@@ -219,7 +219,7 @@ class Attacker:
         player["player_y"] = max(
             radius, min(height - radius, player["player_y"])
         )
-
+        #AI 끝
    def skill_attacker(player, keys):
         """공격가가 무기을 변경합니다."""
         
@@ -283,7 +283,7 @@ class Architect:
 
    def architect_crash(player, enemy):
        """건축가와 적의 충돌 여부를 확인한다."""
-   
+        #AI 시작
        dx = player["player_x"] - enemy["x"]
        dy = player["player_y"] - enemy["y"]
    
@@ -293,7 +293,7 @@ class Architect:
            return True
    
        return False
-
+        #AI 끝
    def take_heal(player, heal):
         """건축가의 체력을 증가시킨다."""
         new_health = player["player_health"] + heal
@@ -310,7 +310,7 @@ class Architect:
         """WASD 이동, 대각선 속도 보정, 화면 경계 제한."""
         move_x = int(keys[pygame.K_d]) - int(keys[pygame.K_a])
         move_y = int(keys[pygame.K_s]) - int(keys[pygame.K_w])
-
+        #AI 시작
         move_length = math.hypot(move_x, move_y)
 
         if move_length > 0:
@@ -327,7 +327,7 @@ class Architect:
         player["player_y"] = max(
             radius, min(height - radius, player["player_y"])
         )
-   
+        #AI 끝
    def architect_material_crash(player, material):
        """건축가와 재료의 충돌 여부를 확인한다."""
    
@@ -347,11 +347,16 @@ class Architect:
         if Architect.architect_material_crash(player, material)==True:
             player["materials"] += 1
             return True
-        return player["materials"]
+        
+        return player["materials"] and False
 
    def skill_architect(player, keys):
         """건축가가 건물을 설치합니다."""
         if int(keys[pygame.K_e]) == 1 and player["materials"] >= 5:
             wall=Architect.create_wall(player)
             player["materials"] -= 5
-        return player["materials"] and wall
+        return player["materials"] and wall and False
+
+   def AI():
+        """이 함수는 지워주세요(주석만 쓰면 안 들어가서)"""
+        pass
