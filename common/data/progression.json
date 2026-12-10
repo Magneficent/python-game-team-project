@@ -1,8 +1,0 @@
-{
-  "starting_money": 300,
-  "starting_health": 100,
-  "starting_reroll_tickets": 1,
-  "initial_required_xp": 100,
-  "required_xp_per_level": 50,
-  "debug_keys": true
-}
