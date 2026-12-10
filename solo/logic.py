@@ -35,15 +35,15 @@ def move_scout(player, keys, dt, WIDTH, HEIGHT):
     move_length = math.hypot(move_x, move_y)
 
     if move_length > 0:
-    #42까지 ai사용
+    #ai시작
         move_x /= move_length
         move_y /= move_length
         player["last_move_x"] = move_x
         player["last_move_y"] = move_y
-
+#ai끝
     player["x"] += move_x * player["speed"] * dt
     player["y"] += move_y * player["speed"] * dt
-#54까지 ai사용
+#ai시작
     radius = player["radius"]
     player["x"] = max(radius, min(WIDTH - radius, player["x"]))
     player["y"] = max(radius, min(HEIGHT - radius, player["y"]))
@@ -52,10 +52,10 @@ def scout_dash(player, current_time, WIDTH, HEIGHT):
     """정찰가가 마지막 이동 방향으로 대쉬한다."""
     if current_time - player["last_dash_time"] < dash_cooldown:
         return False
-
+#ai끝
     player["x"] += player["last_move_x"] * dash_distance
     player["y"] += player["last_move_y"] * dash_distance
-    #65까지 AI사용
+    #ai시작
     player["last_dash_time"] = current_time
 
     radius = player["radius"]
@@ -63,7 +63,7 @@ def scout_dash(player, current_time, WIDTH, HEIGHT):
     player["y"] = max(radius, min(HEIGHT - radius, player["y"]))
 
     return True
-
+#ai끝
 # 탱커 기본 능력치
 TANKER_SPEED = 200
 TANKER_MAX_HP = 180
@@ -76,7 +76,7 @@ TAUNT_DURATION = 3.0
 TAUNT_COOLDOWN = 8.0
 TAUNT_RADIUS = 250
 
-#AI사용 102까지
+#ai시작
 def create_tanker(start_x, start_y):
     """탱커 플레이어 정보를 만든다."""
     return {
@@ -100,10 +100,10 @@ def move_tanker(player, keys, dt, screen_width, screen_height):
     if move_length > 0:
         move_x /= move_length
         move_y /= move_length
-
+#ai끝
     player["x"] =player["x"] + move_x * player["speed"] * dt
     player["y"] =player["y"] + move_y * player["speed"] * dt
-#143까지 ai사용
+#ai시작
     radius = player["radius"]
     player["x"] = max(radius, min(screen_width - radius, player["x"]))
     player["y"] = max(radius, min(screen_height - radius, player["y"]))
@@ -140,3 +140,4 @@ def enemy_is_taunted(enemy, current_time):
         enemy.get("taunted_until", 0) > current_time
         and enemy.get("target") is not None
     )
+#ai끝
