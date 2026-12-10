@@ -31,7 +31,6 @@ STONE_SPRITES = ("game/props/rock_small", "game/props/rock_pile")
 STONE_SIZES = ((30, 30), (43, 43))
 MAP_ART_SCALE = (MAP_W * TILE_SIZE / 3840, MAP_H * TILE_SIZE / 2240)
 DEFAULT_CHARACTER = "assault"
-PLAYER_ID = 1
 
 BASIC_SKILL_ICON_ORDER = ("grenade", "swap", "mine", "repair", "dash", "snipe", "shield", "taunt")
 CHARACTER_PREVIEW_SKILL = {"assault": "swap", "engineer": "repair", "scout": "dash", "tank": "shield"}
@@ -74,7 +73,6 @@ ILLUSTRATION_FADE = 0.26
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 GRAY = (120, 120, 120)
-RED = (220, 60, 60)
 BLUE = (60, 120, 220)
 
 
@@ -104,7 +102,6 @@ GAME_VERSION = "0.1"
 HELI_LANDING_TIME = 3.0
 HELI_DEPART_TIME = 1.8
 ROUND_COUNT = 5
-PREVIEW_GOLD = 300
 PREVIEW_STONES = 6
 PREVIEW_REQUIRED_XP = 100
 #UI테스트용 구문
@@ -137,7 +134,6 @@ FACING_AIM = {"down": (0, 1), "up": (0, -1), "left": (-1, 0), "right": (1, 0)}
 # 테스트 화면의 숫자와 안내 문구입니다.
 PREVIEW_STONE_GAIN = 3
 PREVIEW_STONE_RANGE = 1.6
-PREVIEW_CORE_HP = 800
 #UI테스트용 구문
 PREVIEW_HELP_LABELS = (
     "F2 캐릭터 변경 · Backspace 초기화",

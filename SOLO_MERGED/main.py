@@ -1326,17 +1326,6 @@ def preview_player_position(row):
 
 
 #ai 시작
-def update_aim(aim, pointer, position):
-    # 논리 화면의 포인터를 월드로 옮겨 마지막 유효 조준 벡터를 갱신합니다.
-    view = camera_view(position)
-    # 화면 좌표에 카메라 원점을 더해 월드 좌표로 맞춘 뒤 캐릭터 위치를 뺍니다.
-    delta = pygame.Vector2(pointer) + view.topleft - (round(position.x), round(position.y))
-    if delta.length_squared():
-        aim.update(delta.normalize())
-#ai 끝
-
-
-#ai 시작
 def draw_world(surface, state, my_id, field, *, helicopter_elapsed=0, merchant_elapsed=0,
                walk_phase=0, merchant_hint=False, boarding_hint=False, stone_hint=None, game=None):
     #[몬스터 연결] game을 주면 몬스터(바닥 표시 -> 몸 -> 효과)를 같은 카메라로 함께 그립니다.
