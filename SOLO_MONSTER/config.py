@@ -7,7 +7,6 @@
 # =====================================================================
 WIDTH, HEIGHT = 960, 640
 FPS = 60
-TILE = 40 #1타일 = 벽 한 칸
 
 BASE_RADIUS = 32
 BASE_HP = 500
@@ -15,7 +14,6 @@ PLAYER_RADIUS = 14
 PLAYER_HP = 110
 PLAYER_SPEED = 220
 BULLET_RADIUS = 4
-BULLET_SPEED = 600
 BULLET_DAMAGE = 12 #공격가 기준
 FIRE_RATE = 8 #초당 발사 수
 WALL_RADIUS = 20
