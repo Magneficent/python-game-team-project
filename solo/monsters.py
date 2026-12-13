@@ -1,5 +1,5 @@
 # 도우미 함수, IronCrusher, ToxicNest (일반 몬스터 6종 Monster 클래스는 제외) (기획·설계 결정·검수: 몬스터 파트 담당)
-#[AI: ChatGPT] 시작
+#[AI: Claude] 시작
 # 솔로 버전 몬스터 행동 (일반 6종, 철갑 파쇄자, 독성 둥지·분열체)
 # TEAM_PROMPT 규칙: pygame 화면·소리를 모름 (Vector2만 씀), 숫자는 config, 충돌은 원끼리만, 클래스 상속 없음
 # (예외: 거점은 UI의 BASE_HITBOX를 따라 사각형 -> core_gap, touching_core)
@@ -197,7 +197,7 @@ class Monster:
         self.hit_t = 0.0
         if self.hp <= 0:
             self.die(game, reward=True)
-        #[AI: ChatGPT] 시작
+        #[AI: Claude] 시작
         else:
             sound(game, self.kind, "hit", self.pos)
         #[AI] 끝
@@ -212,7 +212,7 @@ class Monster:
         if "arrive" in self.d:
             a = self.d["arrive"]
             spawn_around(game, a["spawn"], self.pos, a["count"], self.radius + S.SPAWN_GAP)
-            #[AI: ChatGPT] 시작
+            #[AI: Claude] 시작
             #거점·벽에 도착해 터짐 / 처치당해 바로 터짐
             sound(game, self.kind, "burst_short" if reward else "burst", self.pos)
         else:
@@ -242,7 +242,7 @@ class Monster:
 
         if self.d["target"] == "player":
             goal = game.player.pos
-            #[AI: ChatGPT] 시작
+            #[AI: Claude] 시작
             g = gap(self.pos, self.radius, goal, game.player.radius)
             #[AI] 끝
         else:
@@ -293,7 +293,7 @@ class Monster:
     # ---------- 돌파병 돌진 ----------
     def start_charge(self, game, goal):
         #예고 시작: 멈춰서 준비 모션·소리, 바닥에 돌진 경로
-        #[AI: ChatGPT] 시작
+        #[AI: Claude] 시작
         sound(game, self.kind, "charge_start", self.pos)
         #[AI] 끝
         self.charge_dir = toward(self.pos, goal) or Vec(self.face)
@@ -319,7 +319,7 @@ class Monster:
         if touching(new, self.radius, game.player.pos, game.player.radius):
             game.hurt_player(c["damage"])
             game.push_player(self.charge_dir * c["push"])
-            #[AI: ChatGPT] 시작
+            #[AI: Claude] 시작
             sound(game, self.kind, "charge_impact", new)
             #[AI] 끝
             self.end_charge()
@@ -327,14 +327,14 @@ class Monster:
         wall = wall_at(game, new, self.radius)
         if wall is not None:
             wall.hp -= c["damage"]
-            #[AI: ChatGPT] 시작
+            #[AI: Claude] 시작
             sound(game, self.kind, "charge_impact", new)
             #[AI] 끝
             self.end_charge()
             return
         if touching_core(game, new, self.radius):
             game.hurt_core(c["damage"])
-            #[AI: ChatGPT] 시작
+            #[AI: Claude] 시작
             sound(game, self.kind, "charge_impact", new)
             #[AI] 끝
             self.end_charge()
@@ -352,7 +352,7 @@ class Monster:
         self.set_mode("move")
 
     # ---------- 자폭병 퓨즈 ----------
-    #[AI: ChatGPT] 시작
+    #[AI: Claude] 시작
     def start_fuse(self, game):
         self.set_mode("fuse")
         sound(game, self.kind, "fuse", self.pos)
@@ -368,7 +368,7 @@ class Monster:
             self.die(game, reward=False)
 
 
-#[AI: ChatGPT] 시작
+#[AI: Claude] 시작
 # =====================================================================
 # 철갑 파쇄자
 # =====================================================================
@@ -473,7 +473,7 @@ class IronCrusher:
                 return
             self.set_mode("move")
 
-        #[AI: ChatGPT] 시작
+        #[AI: Claude] 시작
         p = game.player
         pg = gap(self.pos, self.radius, p.pos, p.radius)
         if self.chase and pg > self.d["lose"]:
@@ -497,7 +497,7 @@ class IronCrusher:
         if g <= 0: #닿아서 근접 공격
         #[AI] 끝
             start_swing(self, "player" if self.chase else "core")
-            #[AI: ChatGPT] 시작
+            #[AI: Claude] 시작
             return
         speed = (self.d["rage_speed"] if self.rage else self.d["speed"]) * S.MONSTER_SPEED_MUL
         new = self.pos + self.face * speed * dt
@@ -505,7 +505,7 @@ class IronCrusher:
         if wall is not None: #걷다가 막히면 벽을 때림 (돌진과 다르게 바로 부수지 않음)
             #[AI] 끝
             start_swing(self, wall)
-            #[AI: ChatGPT] 시작
+            #[AI: Claude] 시작
             return
         self.pos = new
         self.set_mode("move")

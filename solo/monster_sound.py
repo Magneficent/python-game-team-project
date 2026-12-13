@@ -1,5 +1,5 @@
 # 몬스터 소리 (assets/sounds/sfx/monster, 규칙은 그 폴더의 README.txt)
-#[AI: ChatGPT] 시작
+#[AI: Claude] 시작
 # main.py(UI)의 PreviewScene이 매 프레임 부름:
 #   update(game, dt, gain) - game.events의 소리 이벤트 재생 + 몬스터 상태를 보고 공격음·신음·루프 재생
 #   silence()              - 루프 소리 끄기 (일시정지, 상점, 결과 화면, 장면 바꿀 때)
@@ -76,7 +76,7 @@ SUMMON_LEAD = 0.9 #nest_summon: 0.8~1.0초에 튀어나옴 -> 실제 소환보�
 
 _sounds = {} #(종류, 동작, 건너뛸 초) -> [Sound, ...] (파일이 없으면 빈 리스트)
 _pending = [] #미뤄 둔 소리: (재생할 시각, Sound, 음량)
-#[AI: ChatGPT] 시작
+#[AI: Claude] 시작
 _last = {} #(종류, 동작) -> 마지막 재생 시각 (게임 시간, 초)
 _seen = {} #id(몬스터) -> {"mode", "t", "cycle", "groan", "summon"} 지난 프레임 상태 (공격음·신음·미리 틀 소리)
 _last_groan = -100.0
@@ -115,7 +115,7 @@ def sounds(kind, action, skip=0.0):
         if key not in _sounds:
             _sounds[key] = [_trim(snd, skip) for snd in sounds(kind, action)]
         return _sounds[key]
-    #[AI: ChatGPT] 시작
+    #[AI: Claude] 시작
     key = (kind, action)
     if key not in _sounds:
         folder, name = OVERRIDE.get(key) or (SOURCE[kind][0], f"{SOURCE[kind][1]}_{action}")
@@ -160,7 +160,7 @@ def play(game, kind, action, pos, gain):
     #[AI] 끝
     see, hit = SYNC.get(key, (0.0, 0.0))
     choices = sounds(kind, action, max(0.0, hit - see))
-    #[AI: ChatGPT] 시작
+    #[AI: Claude] 시작
     if not choices:
         return
     #[AI] 끝
@@ -173,7 +173,7 @@ def play(game, kind, action, pos, gain):
 
 def _start(snd, volume):
     channel = snd.play()
-    #[AI: ChatGPT] 시작
+    #[AI: Claude] 시작
     if channel is not None:
         channel.set_volume(volume)
 
@@ -188,7 +188,7 @@ def update(game, dt, gain):
     for item in [x for x in _pending if x[0] <= _clock]:
         _pending.remove(item)
         _start(item[1], item[2])
-    #[AI: ChatGPT] 시작
+    #[AI: Claude] 시작
     for kind, action, pos in game.events:
         play(game, kind, action, pos, gain)
     cfg = S.MONSTER_SOUND
@@ -197,7 +197,7 @@ def update(game, dt, gain):
     #[AI] 끝
         st = _seen.get(id(m)) or {"mode": None, "t": 0.0, "cycle": -1, "summon": 0.0,
                                   "groan": random.uniform(*cfg["groan_every"])}
-        #[AI: ChatGPT] 시작
+        #[AI: Claude] 시작
         alive[id(m)] = st
         #공격음: 공격 모션이 시작될 때와 모션이 한 바퀴 돌 때마다
         if m.kind in ATTACK_KINDS and m.mode == "attack":
@@ -226,7 +226,7 @@ def update(game, dt, gain):
                 play(game, "nest", "summon", m.pos, gain)
         st["mode"], st["t"] = m.mode, m.mode_t
         st["summon"] = getattr(m, "summon_t", 0.0)
-    #[AI: ChatGPT] 시작
+    #[AI: Claude] 시작
     _seen.clear()
     _seen.update(alive)
     #루프: 그 상태인 몬스터 중 가장 가까운 것의 거리로 음량

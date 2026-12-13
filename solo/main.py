@@ -1331,7 +1331,7 @@ def draw_world(surface, state, my_id, field, *, helicopter_elapsed=0, merchant_e
 #[AI] 끝
 
 
-#[AI: ChatGPT] 시작
+#[AI: Claude] 시작
 # battle objects 표시를 화면에 그립니다.
 def draw_battle_objects(surface, state, camera):
     # 원본 엔진에서 산성 공격 예고 범위를 읽습니다.
@@ -1386,7 +1386,7 @@ def draw_battle_objects(surface, state, camera):
 #[AI] 끝
 
 
-#[AI: ChatGPT] 시작
+#[AI: Claude] 시작
 def draw_acid_cones(surface, cones, camera):
     # 엔진이 보내는 산성 공격의 예고 범위와 분출 범위를 그립니다.
     overlay = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
@@ -1502,7 +1502,7 @@ def draw_gauge(surface, name, rect, fraction, label, label_color=OLIVE, *, label
 #[AI] 끝
 
 
-#[AI: ChatGPT] 시작
+#[AI: Claude] 시작
 @lru_cache(maxsize=1)
 def boss_frame_image():
     # 보스 프레임 PNG 바깥의 투명 여백을 제외하고 HUD 크기로 맞춥니다.
@@ -1645,7 +1645,7 @@ class HUD:
                   amount_size, S.WHITE, bold=True, anchor="midright")
     #[AI] 끝
 
-    #[AI: ChatGPT] 시작
+    #[AI: Claude] 시작
     def draw_boss(self, surface, round_rect, name, hp, maximum):
         # 라운드 HUD 바로 아래에 보스 이름과 현재 체력을 표시합니다.
         image = boss_frame_image()
@@ -1666,7 +1666,7 @@ class HUD:
                    f"HP {hp:,} / {maximum:,}", S.WHITE, label_size=config["boss_hp_size"])
     #[AI] 끝
 
-    #[AI: ChatGPT] 시작
+    #[AI: Claude] 시작
     def draw_round(self, surface, rect):
         # 현재 웨이브와 게임 시작 후 경과 시간을 표시합니다.
         draw_image(surface, "hud/round_display_frame", rect, "fit")
