@@ -224,6 +224,7 @@ class MonsterGame:
     # =================================================================
     # 몸 충돌 (몬스터끼리, 몬스터와 플레이어)
     # =================================================================
+    #ai 사용 (Claude)
     def pushable(self, m):
         #걷거나 퓨즈 중인 일반 몬스터만 밀림
         return m.kind not in S.BODY["heavy"] and m.mode in S.BODY["pushable_modes"]
@@ -275,3 +276,4 @@ class MonsterGame:
                 moved = min(over / 2, b["shove"] * dt)
                 self.shove_monster(m, -n * moved)
             self.push_player(n * min(over - moved, b["player_push"] * dt))
+    #ai 끝
